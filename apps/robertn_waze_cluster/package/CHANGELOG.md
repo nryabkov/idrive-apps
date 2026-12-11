@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add four CarPlay scene preferences and display their saved URL. Delivery to CarPlay is unverified. Older map services show an update prompt.
+
+## Unreleased
+
 ## 0.7.1
 
 While the turn card is on and the navigation guides with the map on the
