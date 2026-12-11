@@ -1,0 +1,30 @@
+name: Build WoC baseline
+on:
+  push:
+    branches: [build/woc-baseline-1ab584a8]
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1ab584a8c139e0892157c1b7d87d00e2a42be6ae
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22.12.0
+      - name: Build tile and head-unit component
+        env:
+          JOBS: "1"
+          CARGO_BUILD_JOBS: "1"
+        run: node release/release.js build robertn_waze_cluster waze-on-cluster
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: woc-baseline-1ab584a8
+          path: release/out/
+          if-no-files-found: error
+          retention-days: 1
