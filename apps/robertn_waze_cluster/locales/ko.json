@@ -108,6 +108,14 @@
     "Own settings for this driver": "이 운전자 전용 설정",
     "Driver profile can't be read": "운전자 프로필을 읽을 수 없습니다",
     "Keep HUD map over BMW's pop-ups": "BMW 팝업 위에 HUD 지도 유지",
-    "Instrument cluster › Central display area: Map view or Route preview": "계기판 › 중심 표시 영역: 지도 모드 또는 경로 미리보기"
+    "Instrument cluster › Central display area: Map view or Route preview": "계기판 › 중심 표시 영역: 지도 모드 또는 경로 미리보기",
+    "Request speed limit": "제한 속도 요청",
+    "Request compass": "나침반 요청",
+    "Request ETA": "도착 예정 시간 요청",
+    "Request top-aligned manoeuvres": "회전 안내를 상단에 표시",
+    "Waiting for map service": "지도 서비스 대기 중",
+    "Update the map service to edit the URL": "URL을 수정하려면 지도 서비스를 업데이트하세요",
+    "Map service could not read or save the URL": "URL을 읽거나 저장할 수 없습니다",
+    "Saved URL (delivery unverified): {0}": "저장된 URL(전달 미확인): {0}"
   }
 }

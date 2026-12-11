@@ -108,6 +108,14 @@
     "Own settings for this driver": "このドライバー専用の設定",
     "Driver profile can't be read": "ドライバープロファイルを読み取れません",
     "Keep HUD map over BMW's pop-ups": "HUDの地図をBMWのポップアップより優先",
-    "Instrument cluster › Central display area: Map view or Route preview": "メーターパネル › 中央表示領域：地図表示 または ルート情報"
+    "Instrument cluster › Central display area: Map view or Route preview": "メーターパネル › 中央表示領域：地図表示 または ルート情報",
+    "Request speed limit": "制限速度を要求",
+    "Request compass": "コンパスを要求",
+    "Request ETA": "到着予定時刻を要求",
+    "Request top-aligned manoeuvres": "案内を上部に表示",
+    "Waiting for map service": "地図サービスを待機中",
+    "Update the map service to edit the URL": "URL を編集するには地図サービスを更新してください",
+    "Map service could not read or save the URL": "URL の読み込みまたは保存に失敗しました",
+    "Saved URL (delivery unverified): {0}": "保存済み URL（送信未確認）: {0}"
   }
 }

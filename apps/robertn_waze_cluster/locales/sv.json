@@ -108,6 +108,14 @@
     "Own settings for this driver": "Egna inställningar för den här föraren",
     "Driver profile can't be read": "Förarprofilen kan inte läsas",
     "Keep HUD map over BMW's pop-ups": "Behåll karta i HUD över BMW:s popup-fönster",
-    "Instrument cluster › Central display area: Map view or Route preview": "Instrumentkombination › Centralt indikeringsområde: Kartvy eller Förhandsvisa färdv."
+    "Instrument cluster › Central display area: Map view or Route preview": "Instrumentkombination › Centralt indikeringsområde: Kartvy eller Förhandsvisa färdv.",
+    "Request speed limit": "Begär hastighetsgräns",
+    "Request compass": "Begär kompass",
+    "Request ETA": "Begär ankomsttid",
+    "Request top-aligned manoeuvres": "Visa manövrer överst",
+    "Waiting for map service": "Väntar på karttjänsten",
+    "Update the map service to edit the URL": "Uppdatera karttjänsten för att ändra URL:en",
+    "Map service could not read or save the URL": "Det gick inte att läsa eller spara URL:en",
+    "Saved URL (delivery unverified): {0}": "Sparad URL (leverans obekräftad): {0}"
   }
 }

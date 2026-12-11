@@ -108,6 +108,14 @@
     "Own settings for this driver": "Impostazioni proprie per questo conducente",
     "Driver profile can't be read": "Impossibile leggere il profilo del conducente",
     "Keep HUD map over BMW's pop-ups": "Mantieni la mappa sull'HUD sopra i pop-up BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Quadro strumenti › Area di visualizzazione centrale: Visualizzazione mappa o Anteprima percorso"
+    "Instrument cluster › Central display area: Map view or Route preview": "Quadro strumenti › Area di visualizzazione centrale: Visualizzazione mappa o Anteprima percorso",
+    "Request speed limit": "Richiedi limite di velocità",
+    "Request compass": "Richiedi bussola",
+    "Request ETA": "Richiedi ora di arrivo",
+    "Request top-aligned manoeuvres": "Mostra le manovre in alto",
+    "Waiting for map service": "In attesa del servizio mappe",
+    "Update the map service to edit the URL": "Aggiorna il servizio mappe per modificare l’URL",
+    "Map service could not read or save the URL": "Impossibile leggere o salvare l’URL",
+    "Saved URL (delivery unverified): {0}": "URL salvato (consegna non confermata): {0}"
   }
 }

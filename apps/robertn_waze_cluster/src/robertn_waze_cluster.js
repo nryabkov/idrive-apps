@@ -130,6 +130,7 @@ const HIDE_SETTLE_MS = 800;
 const LANG_INIT_WAIT_MS = 150;
 const HMI_CONTEXT = ['de.bmw.infotainment.hmi.hmicontext.HMIContext', 'HMI_CID'];
 const { t } = i18n;
+const SCENE_KEYS = ['showSpeedLimit', 'showCompass', 'showETA', 'maneuverLayout'];
 const QR_DIR = path.join(fs.existsSync('/dev/shm') ? '/dev/shm' : os.tmpdir(),
     `robertn_waze_cluster_qr_${typeof process.getuid === 'function' ? process.getuid() : 'x'}`);
 
@@ -237,11 +238,25 @@ class WazeClusterApp extends OnlineApp {
             HEAD_GENERAL_NAME, HEAD_HUD_NAME, SHOW_ON_NAME, PROFILE_NAME, PROFILE_STATUS_NAME, HUD_NAME, HUD_KEEP_NAME, HUD_SIZE_NAME, HUD_POS_NAME]
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES);
+        SCENE_KEYS.forEach((key, index) => names.push('wocScene' + index));
+        names.push('wocSceneStatus');
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
         const missing = names.filter((name) => !this._components[name]);
         if (missing.length) {
             return Promise.reject(new Error(`uiDescription lacks ${missing.join(', ')}`));
         }
+        SCENE_KEYS.forEach((key, index) => {
+            const name = 'wocScene' + index;
+            this._bind(name, () => {
+                const state = this._control.patchStatus;
+                const scene = state && state.scene;
+                delete this._written['selected:' + name];
+                if (scene && scene.options && this._control.connectedPatch()) {
+                    this._control.patch.send({ cmd: 'scene-option', key, enabled: scene.options[key] !== true });
+                }
+                this._render();
+            });
+        });
         this._bind(ENABLE_NAME, () => this._control.enableMap());
         this._bind(DISABLE_NAME, () => this._control.disableMap());
         this._bind(AA_ENABLE_NAME, () => this._control.enableAa());
@@ -575,6 +590,19 @@ class WazeClusterApp extends OnlineApp {
             [HUD_MOVE_NAMES.left, t('Move left')], [HUD_MOVE_NAMES.right, t('Move right')], [HUD_MOVE_NAMES.up, t('Move up')],
             [HUD_MOVE_NAMES.down, t('Move down')], [HUD_CENTRE_NAME, t('Centre')],
             [RESTART_NAME, t('Restart head unit')]].forEach(([name, text]) => this._write(name, text));
+        const sceneLabels = [t('Request speed limit'), t('Request compass'), t('Request ETA'), t('Request top-aligned manoeuvres')];
+        const scene = c.connectedPatch() && c.patchStatus && c.patchStatus.scene;
+        SCENE_KEYS.forEach((key, index) => {
+            const name = 'wocScene' + index;
+            this._write(name, sceneLabels[index]);
+            this._setEnabled(name, !!(scene && scene.options));
+            this._setSelected(name, !!(scene && scene.options && scene.options[key]));
+        });
+        const sceneStatus = !c.connectedPatch() ? t('Waiting for map service')
+            : !scene ? t('Update the map service to edit the URL')
+            : scene.error ? t('Map service could not read or save the URL')
+            : t('Saved URL (delivery unverified): {0}', scene.url);
+        this._write('wocSceneStatus', sceneStatus);
         this._write(STATUS_NAME, c.statusText());
         this._write(MAP_NAME, c.mapText());
         this._write(AA_STATUS_NAME, c.aaStatusText());

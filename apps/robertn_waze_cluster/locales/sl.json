@@ -108,6 +108,14 @@
     "Own settings for this driver": "Lastne nastavitve za tega voznika",
     "Driver profile can't be read": "Profila voznika ni mogoče prebrati",
     "Keep HUD map over BMW's pop-ups": "Ohrani zemljevid na HUD nad pojavnimi okni BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Kombinirani zaslon › Osrednje prikazno območje: Pogled zemljevida ali Predogled poti"
+    "Instrument cluster › Central display area: Map view or Route preview": "Kombinirani zaslon › Osrednje prikazno območje: Pogled zemljevida ali Predogled poti",
+    "Request speed limit": "Zahtevaj omejitev hitrosti",
+    "Request compass": "Zahtevaj kompas",
+    "Request ETA": "Zahtevaj čas prihoda",
+    "Request top-aligned manoeuvres": "Prikaži manevre na vrhu",
+    "Waiting for map service": "Čakanje na storitev zemljevidov",
+    "Update the map service to edit the URL": "Za urejanje URL-ja posodobite storitev zemljevidov",
+    "Map service could not read or save the URL": "URL-ja ni bilo mogoče prebrati ali shraniti",
+    "Saved URL (delivery unverified): {0}": "Shranjeni URL (dostava ni potrjena): {0}"
   }
 }

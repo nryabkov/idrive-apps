@@ -108,6 +108,14 @@
     "Own settings for this driver": "Saját beállítások ennek a vezetőnek",
     "Driver profile can't be read": "A vezetői profil nem olvasható",
     "Keep HUD map over BMW's pop-ups": "Térkép megtartása a HUD-on a BMW felugró ablakai felett",
-    "Instrument cluster › Central display area: Map view or Route preview": "Műszerfal › Központi kijelzőterület: Térképnézet vagy Útvonal előnézete"
+    "Instrument cluster › Central display area: Map view or Route preview": "Műszerfal › Központi kijelzőterület: Térképnézet vagy Útvonal előnézete",
+    "Request speed limit": "Sebességhatár kérése",
+    "Request compass": "Iránytű kérése",
+    "Request ETA": "Érkezési idő kérése",
+    "Request top-aligned manoeuvres": "Manőverek megjelenítése felül",
+    "Waiting for map service": "Várakozás a térképszolgáltatásra",
+    "Update the map service to edit the URL": "Az URL módosításához frissítse a térképszolgáltatást",
+    "Map service could not read or save the URL": "Az URL olvasása vagy mentése sikertelen",
+    "Saved URL (delivery unverified): {0}": "Mentett URL (kézbesítés nincs megerősítve): {0}"
   }
 }

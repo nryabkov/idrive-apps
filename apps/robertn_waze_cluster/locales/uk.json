@@ -108,6 +108,14 @@
     "Own settings for this driver": "Власні налаштування для цього водія",
     "Driver profile can't be read": "Не вдається прочитати профіль водія",
     "Keep HUD map over BMW's pop-ups": "Залишати карту на HUD поверх спливних вікон BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Панель приладів › Центральна зона індикації: Вигляд мапи або Передпоказ маршр."
+    "Instrument cluster › Central display area: Map view or Route preview": "Панель приладів › Центральна зона індикації: Вигляд мапи або Передпоказ маршр.",
+    "Request speed limit": "Запитувати обмеження швидкості",
+    "Request compass": "Запитувати компас",
+    "Request ETA": "Запитувати час прибуття",
+    "Request top-aligned manoeuvres": "Показувати маневри вгорі",
+    "Waiting for map service": "Очікування служби карт",
+    "Update the map service to edit the URL": "Оновіть службу карт, щоб редагувати URL",
+    "Map service could not read or save the URL": "Не вдалося прочитати або зберегти URL",
+    "Saved URL (delivery unverified): {0}": "Збережений URL (доставку не підтверджено): {0}"
   }
 }

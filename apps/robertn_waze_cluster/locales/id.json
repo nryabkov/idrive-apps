@@ -108,6 +108,14 @@
     "Own settings for this driver": "Pengaturan sendiri untuk pengemudi ini",
     "Driver profile can't be read": "Profil pengemudi tidak dapat dibaca",
     "Keep HUD map over BMW's pop-ups": "Pertahankan peta di HUD di atas pop-up BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Instrument cluster › Area tampilan sentral: Tampilan peta atau Prediksi rute"
+    "Instrument cluster › Central display area: Map view or Route preview": "Instrument cluster › Area tampilan sentral: Tampilan peta atau Prediksi rute",
+    "Request speed limit": "Minta batas kecepatan",
+    "Request compass": "Minta kompas",
+    "Request ETA": "Minta waktu tiba",
+    "Request top-aligned manoeuvres": "Tampilkan manuver di atas",
+    "Waiting for map service": "Menunggu layanan peta",
+    "Update the map service to edit the URL": "Perbarui layanan peta untuk mengubah URL",
+    "Map service could not read or save the URL": "URL tidak dapat dibaca atau disimpan",
+    "Saved URL (delivery unverified): {0}": "URL tersimpan (pengiriman belum dikonfirmasi): {0}"
   }
 }

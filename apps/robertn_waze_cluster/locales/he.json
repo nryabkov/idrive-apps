@@ -108,6 +108,14 @@
     "Own settings for this driver": "הגדרות נפרדות לנהג זה",
     "Driver profile can't be read": "לא ניתן לקרוא את פרופיל הנהג",
     "Keep HUD map over BMW's pop-ups": "השארת המפה ב-HUD מעל החלונות הקופצים של BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "לוח שעונים › אזור תצוגה מרכזי: תצוגת מפה או תצוגה מקדימה של מסלול הנסיעה"
+    "Instrument cluster › Central display area: Map view or Route preview": "לוח שעונים › אזור תצוגה מרכזי: תצוגת מפה או תצוגה מקדימה של מסלול הנסיעה",
+    "Request speed limit": "בקש מגבלת מהירות",
+    "Request compass": "בקש מצפן",
+    "Request ETA": "בקש שעת הגעה",
+    "Request top-aligned manoeuvres": "הצג הנחיות פנייה למעלה",
+    "Waiting for map service": "ממתין לשירות המפות",
+    "Update the map service to edit the URL": "יש לעדכן את שירות המפות כדי לערוך את הכתובת",
+    "Map service could not read or save the URL": "קריאת הכתובת או שמירתה נכשלה",
+    "Saved URL (delivery unverified): {0}": "כתובת שמורה (המסירה לא אומתה): {0}"
   }
 }

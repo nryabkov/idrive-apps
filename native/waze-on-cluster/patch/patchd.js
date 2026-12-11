@@ -1205,6 +1205,25 @@ function restartMsg() {
     return m;
 }
 
+// Per-head-unit preferences. Only these scene keys and fixed values can be stored.
+var sceneValues = { showSpeedLimit: 'yes', showCompass: 'yes', showETA: 'yes', maneuverLayout: 'topAligned' };
+var sceneFile = path.join(STATE_DIR, 'cluster-scene-options.json');
+function readScene() {
+    var options = {};
+    try {
+        options = JSON.parse(fs.readFileSync(sceneFile, 'utf8'));
+        if (!options || Array.isArray(options) || typeof options !== 'object' ||
+            Object.keys(options).some(function (key) {
+                return !Object.prototype.hasOwnProperty.call(sceneValues, key) || options[key] !== true;
+            })) throw new Error('invalid scene options');
+    } catch (e) {
+        if (e.code !== 'ENOENT') return { error: 'scene_read_failed' };
+    }
+    var query = Object.keys(sceneValues).filter(function (key) { return options[key] === true; })
+        .map(function (key) { return key + '=' + sceneValues[key]; }).join('&');
+    return { options: options, url: 'maps:/car/instrumentcluster/map' + (query ? '?' + query : '') };
+}
+
 function status(extra, aaExtra, opts) {
     var fresh = opts && opts.fresh === true ? true : false;
     var sock = opts && opts.sock ? opts.sock : null;
@@ -1221,6 +1240,7 @@ function status(extra, aaExtra, opts) {
         if (!cpBusy && st.conflict) msg.conflict = st.conflict;
         if (!cpBusy && st.recovered) msg.recovered = st.recovered;
         if (!cpBusy && st.removed) msg.removed = st.removed;
+        msg.scene = readScene();
         if (extra) Object.keys(extra).forEach(function (k) { msg[k] = extra[k]; });
         msg.aa = aaMsg(aa);
         if (aaExtra) Object.keys(aaExtra).forEach(function (k) { msg.aa[k] = aaExtra[k]; });
@@ -2615,6 +2635,24 @@ function handle(line, sock) {
     if (msg.cmd === 'status') {
         if (sock._initTimer) { clearTimeout(sock._initTimer); sock._initTimer = null; }
         status(null, null, { fresh: true });
+        return;
+    }
+    if (msg.cmd === 'scene-option') {
+        if (!Object.prototype.hasOwnProperty.call(sceneValues, msg.key) || typeof msg.enabled !== 'boolean') return;
+        var scene = readScene();
+        if (scene.options) {
+            if (msg.enabled) scene.options[msg.key] = true;
+            else delete scene.options[msg.key];
+            try {
+                saveFile(sceneFile, JSON.stringify(scene.options) + '\n');
+                fsyncDir(STATE_DIR);
+            } catch (e) {
+                log('scene_save_failed: ' + (e.code || 'write'));
+                status({ scene: { error: 'scene_save_failed' } }, null, { sock: sock });
+                return;
+            }
+        }
+        status();
         return;
     }
     if (msg.cmd === 'logs') { logsReply(sock); return; }

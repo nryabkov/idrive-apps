@@ -289,6 +289,7 @@ async function main() {
         'wocHeadHud HUD', 'wocHud HUD map: \u2014', "wocHudKeep Keep HUD map over BMW's pop-ups", 'wocHudSize Size: \u2014', 'wocHudPos Position: \u2014', 'wocHudLeft Move left',
         'wocHudRight Move right', 'wocHudUp Move up', 'wocHudDown Move down', 'wocHudCentre Centre',
         'wocHeadCarPlay CarPlay', 'wocStatus Status: Connecting…', 'wocEnable Patch', 'wocDisable Remove patch', 'wocWifi ', 'wocWifiHint ',
+        'wocScene0 Request speed limit', 'wocScene1 Request compass', 'wocScene2 Request ETA', 'wocScene3 Request top-aligned manoeuvres', 'wocSceneStatus CarPlay URL: Waiting',
         'wocHeadAa Android Auto', 'wocAaStatus Status: Connecting…', 'wocAaEnable Patch', 'wocAaDisable Remove patch',
         'wocAaZoom Zoom: —', 'wocAaZoomOut Zoom out', 'wocAaZoomIn Zoom in', "wocAaCard Hide phone's turn card",
         'wocRestart Restart head unit', 'wocRestartStatus '],
@@ -359,8 +360,29 @@ async function main() {
         const bound = logs.filter((l) => l.startsWith('info: BIND OK: ')).map((l) => l.split(' ')[3]).sort();
         assert.deepStrictEqual(bound, ['wocAaCard', 'wocAaDisable', 'wocAaEnable', 'wocAaZoomIn', 'wocAaZoomOut', 'wocCapture', 'wocDisable', 'wocEnable',
             'wocGuide', 'wocHudCentre', 'wocHudDown', 'wocHudKeep', 'wocHudLeft', 'wocHudRight', 'wocHudUp', 'wocLogs', 'wocLogsSave', 'wocProfile',
-            'wocRestart', 'wocTurnCard', 'wocTurnCardShow'],
+            'wocRestart', 'wocScene0', 'wocScene1', 'wocScene2', 'wocScene3', 'wocTurnCard', 'wocTurnCardShow'],
             'bound buttons and checkbox');
+        assert.strictEqual(byName.wocScene0.enabled, false, 'older daemon has no scene URL capability');
+        const options = {};
+        const sceneKeys = ['showSpeedLimit', 'showCompass', 'showETA', 'maneuverLayout'];
+        const mapUrl = 'maps:/car/instrumentcluster/map';
+        const publishScene = () => {
+            const query = sceneKeys.filter((key) => options[key]).map((key) =>
+                key + '=' + (key === 'maneuverLayout' ? 'topAligned' : 'yes')).join('&');
+            patch._broadcast(Object.assign(patch._status(), { scene: { options, url: mapUrl + (query ? '?' + query : '') } }));
+        };
+        publishScene();
+        await until('scene controls enabled', () => byName.wocScene0.enabled === true);
+        for (const [index, key] of sceneKeys.entries()) {
+            byName['wocScene' + index].emit('action');
+            await until('requested ' + key, () => patch.received.some((msg) =>
+                msg.cmd === 'scene-option' && msg.key === key && msg.enabled === true));
+            options[key] = true;
+            publishScene();
+            await until('URL reflects ' + key, () => byName.wocSceneStatus.text.includes(key + '='));
+        }
+        assert.strictEqual(byName.wocSceneStatus.text, 'Saved URL (delivery unverified): ' + mapUrl +
+            '?showSpeedLimit=yes&showCompass=yes&showETA=yes&maneuverLayout=topAligned');
         assert.strictEqual(byName.wocRestart.visible, false, 'restart button hidden while the map shows');
         assert.strictEqual(rhmi.handles.size, 0, 'no QR PNG generated before the Logs page opens');
         assert(!Object.keys(require.cache).some((k) => /\/src\/qr\.js$/.test(k)), 'qr.js not loaded before the Logs page opens');

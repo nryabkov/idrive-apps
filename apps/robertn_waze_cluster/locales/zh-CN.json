@@ -110,6 +110,14 @@
     "Own settings for this driver": "此驾驶员的专属设置",
     "Driver profile can't be read": "无法读取驾驶员档案",
     "Keep HUD map over BMW's pop-ups": "HUD 地图保持在 BMW 弹窗之上",
-    "Instrument cluster › Central display area: Map view or Route preview": "组合仪表 › 中央显示区域：地图模式或路线预览"
+    "Instrument cluster › Central display area: Map view or Route preview": "组合仪表 › 中央显示区域：地图模式或路线预览",
+    "Request speed limit": "请求限速",
+    "Request compass": "请求指南针",
+    "Request ETA": "请求预计到达时间",
+    "Request top-aligned manoeuvres": "在顶部显示转向提示",
+    "Waiting for map service": "正在等待地图服务",
+    "Update the map service to edit the URL": "请更新地图服务以编辑 URL",
+    "Map service could not read or save the URL": "无法读取或保存 URL",
+    "Saved URL (delivery unverified): {0}": "已保存的 URL（尚未确认送达）：{0}"
   }
 }

@@ -108,6 +108,14 @@
     "Own settings for this driver": "Bu sürücüye özel ayarlar",
     "Driver profile can't be read": "Sürücü profili okunamıyor",
     "Keep HUD map over BMW's pop-ups": "HUD haritasını BMW açılır pencerelerinin üstünde tut",
-    "Instrument cluster › Central display area: Map view or Route preview": "Gösterge paneli › Merkezi gösterge alanı: Harita görünümü veya Rota önizleme"
+    "Instrument cluster › Central display area: Map view or Route preview": "Gösterge paneli › Merkezi gösterge alanı: Harita görünümü veya Rota önizleme",
+    "Request speed limit": "Hız sınırını iste",
+    "Request compass": "Pusula iste",
+    "Request ETA": "Varış saatini iste",
+    "Request top-aligned manoeuvres": "Manevraları üstte göster",
+    "Waiting for map service": "Harita hizmeti bekleniyor",
+    "Update the map service to edit the URL": "URL’yi düzenlemek için harita hizmetini güncelleyin",
+    "Map service could not read or save the URL": "URL okunamadı veya kaydedilemedi",
+    "Saved URL (delivery unverified): {0}": "Kayıtlı URL (teslim doğrulanmadı): {0}"
   }
 }

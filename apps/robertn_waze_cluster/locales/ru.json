@@ -108,6 +108,14 @@
     "Own settings for this driver": "Свои настройки для этого водителя",
     "Driver profile can't be read": "Не удаётся прочитать профиль водителя",
     "Keep HUD map over BMW's pop-ups": "Оставлять карту на HUD поверх всплывающих окон BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Панель приборов › Центр. обл. индикации: Вид карты или Просмотр маршрута"
+    "Instrument cluster › Central display area: Map view or Route preview": "Панель приборов › Центр. обл. индикации: Вид карты или Просмотр маршрута",
+    "Request speed limit": "Запрашивать ограничение скорости",
+    "Request compass": "Запрашивать компас",
+    "Request ETA": "Запрашивать время прибытия",
+    "Request top-aligned manoeuvres": "Показывать манёвры сверху",
+    "Waiting for map service": "Ожидание службы карты",
+    "Update the map service to edit the URL": "Обновите службу карты для настройки URL",
+    "Map service could not read or save the URL": "Сбой чтения или записи URL",
+    "Saved URL (delivery unverified): {0}": "Сохранённый URL (передача не подтверждена): {0}"
   }
 }

@@ -108,6 +108,14 @@
     "Own settings for this driver": "Vlastné nastavenia pre tohto vodiča",
     "Driver profile can't be read": "Profil vodiča sa nedá načítať",
     "Keep HUD map over BMW's pop-ups": "Ponechať mapu na HUD nad kontextovými oknami BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Prístrojový panel › Centrálna zobrazovacia oblasť: Náhľad mapy alebo Náhľad trasy"
+    "Instrument cluster › Central display area: Map view or Route preview": "Prístrojový panel › Centrálna zobrazovacia oblasť: Náhľad mapy alebo Náhľad trasy",
+    "Request speed limit": "Vyžiadať rýchlostný limit",
+    "Request compass": "Vyžiadať kompas",
+    "Request ETA": "Vyžiadať čas príchodu",
+    "Request top-aligned manoeuvres": "Zobraziť manévre hore",
+    "Waiting for map service": "Čaká sa na mapovú službu",
+    "Update the map service to edit the URL": "Ak chcete upraviť URL, aktualizujte mapovú službu",
+    "Map service could not read or save the URL": "URL sa nepodarilo prečítať alebo uložiť",
+    "Saved URL (delivery unverified): {0}": "Uložená URL (doručenie nepotvrdené): {0}"
   }
 }

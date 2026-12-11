@@ -108,6 +108,14 @@
     "Own settings for this driver": "Setări proprii pentru acest șofer",
     "Driver profile can't be read": "Profilul șoferului nu poate fi citit",
     "Keep HUD map over BMW's pop-ups": "Păstrare hartă pe HUD peste ferestrele pop-up BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Panou de bord › Zonă de afișare centrală: Orientare hartă sau Previzualizare rută"
+    "Instrument cluster › Central display area: Map view or Route preview": "Panou de bord › Zonă de afișare centrală: Orientare hartă sau Previzualizare rută",
+    "Request speed limit": "Solicită limita de viteză",
+    "Request compass": "Solicită busola",
+    "Request ETA": "Solicită ora sosirii",
+    "Request top-aligned manoeuvres": "Afișează manevrele sus",
+    "Waiting for map service": "Se așteaptă serviciul de hărți",
+    "Update the map service to edit the URL": "Actualizați serviciul de hărți pentru a edita URL-ul",
+    "Map service could not read or save the URL": "URL-ul nu a putut fi citit sau salvat",
+    "Saved URL (delivery unverified): {0}": "URL salvat (livrare neconfirmată): {0}"
   }
 }

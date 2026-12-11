@@ -110,6 +110,14 @@
     "Own settings for this driver": "Eigen instellingen voor deze bestuurder",
     "Driver profile can't be read": "Bestuurdersprofiel kan niet worden gelezen",
     "Keep HUD map over BMW's pop-ups": "Kaart in HUD boven BMW-pop-ups houden",
-    "Instrument cluster › Central display area: Map view or Route preview": "Instrumentencombinatie › Centraal weergavegedeelte: Kaartaanzicht of Routevoorbeeld"
+    "Instrument cluster › Central display area: Map view or Route preview": "Instrumentencombinatie › Centraal weergavegedeelte: Kaartaanzicht of Routevoorbeeld",
+    "Request speed limit": "Snelheidslimiet opvragen",
+    "Request compass": "Kompas opvragen",
+    "Request ETA": "Aankomsttijd opvragen",
+    "Request top-aligned manoeuvres": "Manoeuvres bovenaan tonen",
+    "Waiting for map service": "Wachten op de kaartservice",
+    "Update the map service to edit the URL": "Werk de kaartservice bij om de URL te wijzigen",
+    "Map service could not read or save the URL": "De URL kon niet worden gelezen of opgeslagen",
+    "Saved URL (delivery unverified): {0}": "Opgeslagen URL (ontvangst onbevestigd): {0}"
   }
 }

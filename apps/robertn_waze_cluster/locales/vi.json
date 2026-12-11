@@ -108,6 +108,14 @@
     "Own settings for this driver": "Cài đặt riêng cho người lái này",
     "Driver profile can't be read": "Không thể đọc hồ sơ người lái",
     "Keep HUD map over BMW's pop-ups": "Giữ bản đồ trên HUD phía trên cửa sổ bật lên của BMW",
-    "Instrument cluster › Central display area: Map view or Route preview": "Cụm đồng hồ hiển thị › Miền hiển thị trung tâm: Kiểu bản đồ hoặc Kiểu dẫn đường"
+    "Instrument cluster › Central display area: Map view or Route preview": "Cụm đồng hồ hiển thị › Miền hiển thị trung tâm: Kiểu bản đồ hoặc Kiểu dẫn đường",
+    "Request speed limit": "Yêu cầu giới hạn tốc độ",
+    "Request compass": "Yêu cầu la bàn",
+    "Request ETA": "Yêu cầu giờ đến",
+    "Request top-aligned manoeuvres": "Hiện chỉ dẫn rẽ ở phía trên",
+    "Waiting for map service": "Đang chờ dịch vụ bản đồ",
+    "Update the map service to edit the URL": "Cập nhật dịch vụ bản đồ để sửa URL",
+    "Map service could not read or save the URL": "Không thể đọc hoặc lưu URL",
+    "Saved URL (delivery unverified): {0}": "URL đã lưu (chưa xác nhận gửi): {0}"
   }
 }
