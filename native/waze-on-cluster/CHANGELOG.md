@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Support a centered map at 75% of its normal width and height. Changing this setting recreates only the map layer and preserves the HUD and decoder.
+
 ## 0.16.2
 
 - Persist four requested CarPlay scene options in head-unit storage and report the resulting URL to the tile. The receiver transport is unchanged.

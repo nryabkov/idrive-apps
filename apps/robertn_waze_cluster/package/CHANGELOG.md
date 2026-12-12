@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+General now offers a switch to fit the complete cluster map between the gauges. Turn it off to restore the normal size. Requires waze-on-cluster 0.16.3.
+
 ## 0.7.2
 
 - Add four CarPlay scene preferences and display their saved URL. Delivery to CarPlay is unverified. Older map services show an update prompt.
