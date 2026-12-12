@@ -160,6 +160,15 @@ jobs:
       - if: needs.changes.outputs.waze-on-cluster == 'true'
         working-directory: native/waze-on-cluster/daemon
         run: rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal --component clippy
+      # The fork's release history starts at 0.16.2. Include all earlier
+      # upstream releases for the existing rollback compatibility tests.
+      - if: github.repository == 'nryabkov/idrive-apps' && needs.changes.outputs.waze-on-cluster == 'true'
+        name: Load pre-fork releases for rollback tests
+        run: |
+          upstream=https://github.com/robertnisipeanu/idrive-apps.git
+          git ls-remote --tags --refs "$upstream" 'refs/tags/waze-on-cluster@*' |
+            awk '$2 ~ /^refs\/tags\/waze-on-cluster@0\.([0-9]|1[0-5])\.[0-9]+$/ || $2 ~ /^refs\/tags\/waze-on-cluster@0\.16\.[01]$/ {print $1 ":" $2}' |
+            git fetch --no-tags --depth=1 --stdin "$upstream"
       - if: needs.changes.outputs.waze-on-cluster == 'true'
         run: make -C native/waze-on-cluster test
       - run: node apps/robertn_waze_cluster/tools/test_control.js
