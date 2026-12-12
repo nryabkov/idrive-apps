@@ -999,7 +999,29 @@
           "rows": [
             {
               "Text": {
-                "value": "CarPlay URL: Waiting",
+                "value": "CarPlay: Waiting",
+                "type": "Text"
+              }
+            }
+          ]
+        },
+        "107": {
+          "type": "button",
+          "name": "wocSceneApply",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Apply at next CarPlay start",
                 "type": "Text"
               }
             }

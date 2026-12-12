@@ -1031,7 +1031,9 @@ function inmemOverlay(t, st, cb) {
  * the status shows. */
 function cpOverlayState(text) {
     var es = editState(text, true);
-    return { state: es.state, mode: es.mode, reason: es.reason, show: { panel: es.panel, res: es.res, safe: es.safe, safeDefault: es.safeDefault, mapurl: es.mapurl } };
+    var mask = /^scene:\s+([0-9]+)$/m.exec(text);
+    return { state: es.state, mode: es.mode, reason: es.reason, show: { panel: es.panel, res: es.res, safe: es.safe, safeDefault: es.safeDefault,
+        mapurl: es.mapurl, sceneMask: mask ? sceneRequests.maskOf(mask[1]) : null } };
 }
 
 /* aapd's: every site patched and the geometry of the copy it reads. */
@@ -1206,22 +1208,32 @@ function restartMsg() {
 }
 
 // Per-head-unit preferences. Only these scene keys and fixed values can be stored.
-var sceneValues = { showSpeedLimit: 'yes', showCompass: 'yes', showETA: 'yes', maneuverLayout: 'topAligned' };
+var sceneRequests = require('./cluster_scene.js');
+var sceneValues = sceneRequests.values;
 var sceneFile = path.join(STATE_DIR, 'cluster-scene-options.json');
 function readScene() {
-    var options = {};
     try {
-        options = JSON.parse(fs.readFileSync(sceneFile, 'utf8'));
-        if (!options || Array.isArray(options) || typeof options !== 'object' ||
-            Object.keys(options).some(function (key) {
-                return !Object.prototype.hasOwnProperty.call(sceneValues, key) || options[key] !== true;
-            })) throw new Error('invalid scene options');
+        return sceneRequests.fromOptions(JSON.parse(fs.readFileSync(sceneFile, 'utf8')));
     } catch (e) {
-        if (e.code !== 'ENOENT') return { error: 'scene_read_failed' };
+        return e.code === 'ENOENT' ? sceneRequests.fromOptions({}) : { error: 'scene_read_failed' };
     }
-    var query = Object.keys(sceneValues).filter(function (key) { return options[key] === true; })
-        .map(function (key) { return key + '=' + sceneValues[key]; }).join('&');
-    return { options: options, url: 'maps:/car/instrumentcluster/map' + (query ? '?' + query : '') };
+}
+
+/* Explicit confirmation, applied at the next natural CarPlay start only.
+ * Re-check the saved selection and capability under the operation lock.
+ * No implicit patch enable, legacy migration or service restart here. */
+function applyScene(mask, done) {
+    readFresh(CP, function (st) {
+        var draft = sceneRequests.status(readScene(), st, false);
+        var rec = inmem.current('carplay'), args;
+        if (!draft.canApply || draft.mask !== mask || !rec || rec.needsPlan || rec.by === 'recovery') {
+            done(new Error('scene_not_ready: check the selection and CarPlay status')); return;
+        }
+        try { args = sceneRequests.withMask(rec.args, mask); } catch (e) { done(e); return; }
+        inmemApply(CP, args, true, function (err, roErr, act, conflict, why) {
+            done(err || (conflict || why ? new Error(conflict || why) : null), roErr, act);
+        }, undefined, st, true);
+    });
 }
 
 function status(extra, aaExtra, opts) {
@@ -1240,7 +1252,7 @@ function status(extra, aaExtra, opts) {
         if (!cpBusy && st.conflict) msg.conflict = st.conflict;
         if (!cpBusy && st.recovered) msg.recovered = st.recovered;
         if (!cpBusy && st.removed) msg.removed = st.removed;
-        msg.scene = readScene();
+        msg.scene = sceneRequests.status(readScene(), st, msg.busy);
         if (extra) Object.keys(extra).forEach(function (k) { msg[k] = extra[k]; });
         msg.aa = aaMsg(aa);
         if (aaExtra) Object.keys(aaExtra).forEach(function (k) { msg.aa[k] = aaExtra[k]; });
@@ -2042,7 +2054,7 @@ function readFresh(t, cb) { if (t === AA) readAaState(cb, true); else readState(
  * release's patch running its bytes) needs nothing; else the change waits
  * for the next start. done(err, roErr, activation, conflict, why). run:
  * Android Auto's {dpi, card} running until then, for a pending marker. */
-function inmemApply(t, args, noRestart, done, run, preSt) {
+function inmemApply(t, args, noRestart, done, run, preSt, sceneOnly) {
     invalidateStatusCache(t);
     (preSt ? function (cb) { cb(preSt); } : function (cb) { readFresh(t, cb); })(function (st) {
         if (t === AA && st.state === 'absent') { done(null, null, null, st.conflict); return; }
@@ -2078,6 +2090,8 @@ function inmemApply(t, args, noRestart, done, run, preSt) {
         var prior = inmem.readRecord(t.name);
         inmem.makePlan(t.name, args, tmo(60000), function (pErr, rec) {
             if (pErr) {
+                /* A rejected optional scene must not disarm the working map. */
+                if (sceneOnly) { done(pErr); return; }
                 if (pErr.refused) { inmem.disarm(t.name); try { inmem.remove(t.name); } catch (e) {} done(null, null, null, pErr.refused); return; }
                 planFailed(t, args, pErr.message);
                 done(null, null, null, null, t.name + ' runs as it ships: the patch in memory could not be planned (' + pErr.message + '); it is tried again at the next head-unit start');
@@ -2638,7 +2652,9 @@ function handle(line, sock) {
         return;
     }
     if (msg.cmd === 'scene-option') {
-        if (!Object.prototype.hasOwnProperty.call(sceneValues, msg.key) || typeof msg.enabled !== 'boolean') return;
+        if (busy || quitting || rebooting) { refuse('the map service is busy'); return; }
+        if (typeof msg.key !== 'string' || !Object.prototype.hasOwnProperty.call(sceneValues, msg.key) ||
+            typeof msg.enabled !== 'boolean') { refuse('invalid scene option'); return; }
         var scene = readScene();
         if (scene.options) {
             if (msg.enabled) scene.options[msg.key] = true;
@@ -2723,8 +2739,13 @@ function handle(line, sock) {
         return;
     }
 
-    var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply') && headUnit.refused();
+    var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply' || msg.cmd === 'scene-apply') && headUnit.refused();
     if (hu) { log(msg.cmd + ' refused: ' + hu); refuse(hu); return; }
+    if (msg.cmd === 'scene-apply') {
+        if (!Number.isInteger(msg.mask) || msg.mask < 0 || msg.mask > 15) { refuse('invalid scene selection'); return; }
+        operate('carplay', 'applying cluster scene', function (done) { applyScene(msg.mask, done); });
+        return;
+    }
     if (/^(aa-)?(apply|revert)$/.test(msg.cmd) && headUnit.variant() === 'HIGHF') highfMark(/^aa-/.test(msg.cmd) ? AA : CP, 'user');
 
     if (msg.cmd === 'apply' || msg.cmd === 'revert') {

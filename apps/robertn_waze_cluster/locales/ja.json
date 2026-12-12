@@ -114,9 +114,13 @@
     "Request ETA": "到着予定時刻を要求",
     "Request top-aligned manoeuvres": "案内を上部に表示",
     "Waiting for map service": "地図サービスを待機中",
-    "Update the map service to edit the URL": "URL を編集するには地図サービスを更新してください",
     "Map service could not read or save the URL": "URL の読み込みまたは保存に失敗しました",
-    "Saved URL (delivery unverified): {0}": "保存済み URL（送信未確認）: {0}",
-    "Fit map between gauges": "メーターの間に地図を収める"
+    "Fit map between gauges": "メーターの間に地図を収める",
+    "Update the map service to apply changes": "変更を適用するには地図サービスを更新してください",
+    "Saved. Press Apply below.": "保存しました。下の「適用」を押してください。",
+    "Waiting for CarPlay to restart": "CarPlay の再起動を待っています",
+    "Standard map": "標準地図",
+    "Request loaded. Phone response unknown.": "リクエストを読み込みました。iPhone の応答は未確認です。",
+    "Apply at next CarPlay start": "次回の CarPlay 起動時に適用"
   }
 }

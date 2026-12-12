@@ -289,7 +289,8 @@ async function main() {
         'wocHeadHud HUD', 'wocHud HUD map: \u2014', "wocHudKeep Keep HUD map over BMW's pop-ups", 'wocHudSize Size: \u2014', 'wocHudPos Position: \u2014', 'wocHudLeft Move left',
         'wocHudRight Move right', 'wocHudUp Move up', 'wocHudDown Move down', 'wocHudCentre Centre',
         'wocHeadCarPlay CarPlay', 'wocStatus Status: Connecting…', 'wocEnable Patch', 'wocDisable Remove patch', 'wocWifi ', 'wocWifiHint ',
-        'wocScene0 Request speed limit', 'wocScene1 Request compass', 'wocScene2 Request ETA', 'wocScene3 Request top-aligned manoeuvres', 'wocSceneStatus CarPlay URL: Waiting',
+        'wocScene0 Request speed limit', 'wocScene1 Request compass', 'wocScene2 Request ETA', 'wocScene3 Request top-aligned manoeuvres', 'wocSceneStatus CarPlay: Waiting',
+        'wocSceneApply Apply at next CarPlay start',
         'wocHeadAa Android Auto', 'wocAaStatus Status: Connecting…', 'wocAaEnable Patch', 'wocAaDisable Remove patch',
         'wocAaZoom Zoom: —', 'wocAaZoomOut Zoom out', 'wocAaZoomIn Zoom in', "wocAaCard Hide phone's turn card",
         'wocRestart Restart head unit', 'wocRestartStatus '],
@@ -360,29 +361,50 @@ async function main() {
         const bound = logs.filter((l) => l.startsWith('info: BIND OK: ')).map((l) => l.split(' ')[3]).sort();
         assert.deepStrictEqual(bound, ['wocAaCard', 'wocAaDisable', 'wocAaEnable', 'wocAaZoomIn', 'wocAaZoomOut', 'wocCapture', 'wocClusterFit', 'wocDisable', 'wocEnable',
             'wocGuide', 'wocHudCentre', 'wocHudDown', 'wocHudKeep', 'wocHudLeft', 'wocHudRight', 'wocHudUp', 'wocLogs', 'wocLogsSave', 'wocProfile',
-            'wocRestart', 'wocScene0', 'wocScene1', 'wocScene2', 'wocScene3', 'wocTurnCard', 'wocTurnCardShow'],
+            'wocRestart', 'wocScene0', 'wocScene1', 'wocScene2', 'wocScene3', 'wocSceneApply', 'wocTurnCard', 'wocTurnCardShow'],
             'bound buttons and checkbox');
         assert.strictEqual(byName.wocScene0.enabled, false, 'older daemon has no scene URL capability');
         const options = {};
         const sceneKeys = ['showSpeedLimit', 'showCompass', 'showETA', 'maneuverLayout'];
         const mapUrl = 'maps:/car/instrumentcluster/map';
-        const publishScene = () => {
+        const publishScene = (stage = 'saved', plannedMask = 0) => {
             const query = sceneKeys.filter((key) => options[key]).map((key) =>
                 key + '=' + (key === 'maneuverLayout' ? 'topAligned' : 'yes')).join('&');
-            patch._broadcast(Object.assign(patch._status(), { scene: { options, url: mapUrl + (query ? '?' + query : '') } }));
+            const mask = sceneKeys.reduce((n, k, i) => options[k] ? n | (1 << i) : n, 0);
+            patch._broadcast(Object.assign(patch._status(), { scene: { options, stage, plannedMask, mask,
+                transport: 'cluster-showui', editable: stage !== 'unavailable', canApply: stage === 'saved' && mask !== plannedMask,
+                url: mapUrl + (query ? '?' + query : '') } }));
         };
-        publishScene();
+        patch._broadcast(Object.assign(patch._status(), { scene: { options, url: mapUrl } }));
+        await until('save-only service', () => byName.wocSceneStatus.text === 'Update the map service to apply changes');
+        assert(!byName.wocSceneApply.enabled && !byName.wocScene0.enabled);
+        publishScene('loaded');
         await until('scene controls enabled', () => byName.wocScene0.enabled === true);
+        assert.strictEqual(byName.wocSceneStatus.text, 'Standard map');
+        assert.strictEqual(byName.wocSceneApply.enabled, false);
         for (const [index, key] of sceneKeys.entries()) {
             byName['wocScene' + index].emit('action');
             await until('requested ' + key, () => patch.received.some((msg) =>
                 msg.cmd === 'scene-option' && msg.key === key && msg.enabled === true));
             options[key] = true;
             publishScene();
-            await until('URL reflects ' + key, () => byName.wocSceneStatus.text.includes(key + '='));
+            await until('selection reflects ' + key, () => byName['wocScene' + index].selected === true);
         }
-        assert.strictEqual(byName.wocSceneStatus.text, 'Saved URL (delivery unverified): ' + mapUrl +
-            '?showSpeedLimit=yes&showCompass=yes&showETA=yes&maneuverLayout=topAligned');
+        assert.strictEqual(byName.wocSceneStatus.text, 'Saved. Press Apply below.');
+        assert(byName.wocSceneApply.enabled);
+        const beforeApply = patch.received.length;
+        byName.wocSceneApply.emit('action');
+        await until('explicit scene apply', () => patch.received.some((msg) => msg.cmd === 'scene-apply' && msg.mask === 15));
+        assert(!patch.received.slice(beforeApply).some((msg) => ['reboot', 'apply', 'revert'].includes(msg.cmd)));
+        publishScene('pending', 15);
+        await until('not yet loaded', () => byName.wocSceneStatus.text === 'Waiting for CarPlay to restart');
+        assert(!byName.wocSceneApply.enabled);
+        publishScene('loaded', 15);
+        await until('loaded, unconfirmed', () => byName.wocSceneStatus.text === 'Request loaded. Phone response unknown.');
+        publishScene('unavailable');
+        await until('unsupported service', () => !byName.wocScene0.enabled && !byName.wocSceneApply.enabled);
+        assert.strictEqual(byName.wocSceneStatus.text, 'Unavailable');
+        console.log('ok   cluster selection, explicit apply, pending vs loaded, old and unsupported service');
         assert.strictEqual(byName.wocRestart.visible, false, 'restart button hidden while the map shows');
         assert.strictEqual(rhmi.handles.size, 0, 'no QR PNG generated before the Logs page opens');
         assert(!Object.keys(require.cache).some((k) => /\/src\/qr\.js$/.test(k)), 'qr.js not loaded before the Logs page opens');
@@ -975,8 +997,54 @@ async function main() {
     }
 }
 
+/* Optional end-to-end test, called only by patchd_patch_test.js with
+ * --cluster-scene --scene-page. The renderer is simulated. The patch socket,
+ * saved selections, plans and status readback use the real service on its
+ * synthetic head unit. Emit only the visible rows for the emulator. */
+async function scenePage(sock, nextStart) {
+    const render = new FakeRender(RSOCK);
+    SOCKETS[PATCH_PATH] = sock;
+    await render.listen();
+    try {
+        render.stream(true);
+        runSource();
+        await until('scene page', () => byName.wocSceneStatus.text === 'Standard map');
+        displayLanguage('RUSSISCH');
+        const words = require('../locales/ru.json').words;
+        const label = byName.wocSceneStatus;
+        const apply = byName.wocSceneApply;
+        const fields = [0, 1, 2, 3].map((i) => byName['wocScene' + i]);
+        const rows = fields.concat([label, apply]);
+        const capture = (stage) => console.log('RHMI ' + JSON.stringify({ stage, rows: rows.map((r) =>
+            ({ id: r.id, text: r.text, selected: r.selected, enabled: r.enabled })) }));
+        await until('Russian map settings', () => label.text === words['Standard map']);
+        capture('standard');
+        for (const enable of [true, false]) {
+            for (const field of fields) {
+                assert(field.enabled && field.selected !== enable);
+                field.emit('action');
+                await until('saved ' + field.text, () => field.selected === enable);
+            }
+            await until('saved selection', () => label.text === words['Saved. Press Apply below.'] && apply.enabled);
+            capture(enable ? 'saved' : 'restore');
+            apply.emit('action');
+            await until('pending start', () => label.text === words['Waiting for CarPlay to restart'] && !apply.enabled);
+            capture(enable ? 'pending' : 'restore-pending');
+            assert.strictEqual(nextStart(), 'patched');
+            OnlineApp.instance._control.patch.send({ cmd: 'status' });
+            await until('after start', () => label.text === words[enable ? 'Request loaded. Phone response unknown.' : 'Standard map']);
+            assert(!apply.enabled);
+            capture(enable ? 'loaded' : 'restored');
+        }
+        assert(!logs.some((l) => /^error/.test(l)), 'unexpected app error');
+    } finally {
+        await render.close();
+        try { fs.unlinkSync(PENDING); } catch (e) { /* absent */ }
+    }
+}
+module.exports = { scenePage };
 /* The app's sockets keep retrying, so the run ends here. */
-main().then(() => {
+if (require.main === module) main().then(() => {
     console.log('all passed');
     exit(0);
 }, (err) => {

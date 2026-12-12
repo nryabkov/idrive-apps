@@ -114,9 +114,13 @@
     "Request ETA": "طلب وقت الوصول",
     "Request top-aligned manoeuvres": "عرض المناورات في الأعلى",
     "Waiting for map service": "بانتظار خدمة الخريطة",
-    "Update the map service to edit the URL": "حدّث خدمة الخريطة لتعديل الرابط",
     "Map service could not read or save the URL": "تعذرت قراءة الرابط أو حفظه",
-    "Saved URL (delivery unverified): {0}": "الرابط المحفوظ (لم يتأكد الإرسال): {0}",
-    "Fit map between gauges": "احتواء الخريطة بين العدادات"
+    "Fit map between gauges": "احتواء الخريطة بين العدادات",
+    "Update the map service to apply changes": "حدّث خدمة الخرائط لتطبيق التغييرات",
+    "Saved. Press Apply below.": "تم الحفظ. اضغط على تطبيق أدناه.",
+    "Waiting for CarPlay to restart": "في انتظار إعادة تشغيل CarPlay",
+    "Standard map": "الخريطة العادية",
+    "Request loaded. Phone response unknown.": "تم تحميل الطلب. رد iPhone غير معروف.",
+    "Apply at next CarPlay start": "تطبيق عند بدء CarPlay في المرة القادمة"
   }
 }

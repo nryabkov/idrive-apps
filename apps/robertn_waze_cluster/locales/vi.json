@@ -114,9 +114,13 @@
     "Request ETA": "Yêu cầu giờ đến",
     "Request top-aligned manoeuvres": "Hiện chỉ dẫn rẽ ở phía trên",
     "Waiting for map service": "Đang chờ dịch vụ bản đồ",
-    "Update the map service to edit the URL": "Cập nhật dịch vụ bản đồ để sửa URL",
     "Map service could not read or save the URL": "Không thể đọc hoặc lưu URL",
-    "Saved URL (delivery unverified): {0}": "URL đã lưu (chưa xác nhận gửi): {0}",
-    "Fit map between gauges": "Thu bản đồ vừa giữa các đồng hồ"
+    "Fit map between gauges": "Thu bản đồ vừa giữa các đồng hồ",
+    "Update the map service to apply changes": "Cập nhật dịch vụ bản đồ để áp dụng thay đổi",
+    "Saved. Press Apply below.": "Đã lưu. Nhấn Áp dụng bên dưới.",
+    "Waiting for CarPlay to restart": "Đang chờ CarPlay khởi động lại",
+    "Standard map": "Bản đồ tiêu chuẩn",
+    "Request loaded. Phone response unknown.": "Đã tải yêu cầu. Chưa rõ phản hồi từ iPhone.",
+    "Apply at next CarPlay start": "Áp dụng khi CarPlay khởi động lần tới"
   }
 }

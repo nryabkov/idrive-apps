@@ -116,9 +116,13 @@
     "Request ETA": "Aankomsttijd opvragen",
     "Request top-aligned manoeuvres": "Manoeuvres bovenaan tonen",
     "Waiting for map service": "Wachten op de kaartservice",
-    "Update the map service to edit the URL": "Werk de kaartservice bij om de URL te wijzigen",
     "Map service could not read or save the URL": "De URL kon niet worden gelezen of opgeslagen",
-    "Saved URL (delivery unverified): {0}": "Opgeslagen URL (ontvangst onbevestigd): {0}",
-    "Fit map between gauges": "Kaart tussen de meters inpassen"
+    "Fit map between gauges": "Kaart tussen de meters inpassen",
+    "Update the map service to apply changes": "Werk de kaartservice bij om wijzigingen toe te passen",
+    "Saved. Press Apply below.": "Opgeslagen. Druk hieronder op Toepassen.",
+    "Waiting for CarPlay to restart": "Wachten tot CarPlay opnieuw start",
+    "Standard map": "Standaardkaart",
+    "Request loaded. Phone response unknown.": "Verzoek geladen. Antwoord van iPhone onbekend.",
+    "Apply at next CarPlay start": "Toepassen bij de volgende start van CarPlay"
   }
 }

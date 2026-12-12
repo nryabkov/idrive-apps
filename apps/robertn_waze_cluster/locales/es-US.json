@@ -114,9 +114,13 @@
     "Request ETA": "Solicitar hora de llegada",
     "Request top-aligned manoeuvres": "Mostrar maniobras arriba",
     "Waiting for map service": "Esperando el servicio de mapas",
-    "Update the map service to edit the URL": "Actualiza el servicio de mapas para editar la URL",
     "Map service could not read or save the URL": "No se pudo leer o guardar la URL",
-    "Saved URL (delivery unverified): {0}": "URL guardada (entrega sin confirmar): {0}",
-    "Fit map between gauges": "Ajustar el mapa entre los indicadores"
+    "Fit map between gauges": "Ajustar el mapa entre los indicadores",
+    "Update the map service to apply changes": "Actualiza el servicio de mapas para aplicar los cambios",
+    "Saved. Press Apply below.": "Guardado. Pulsa Aplicar abajo.",
+    "Waiting for CarPlay to restart": "Esperando el reinicio de CarPlay",
+    "Standard map": "Mapa estándar",
+    "Request loaded. Phone response unknown.": "Solicitud cargada. Respuesta del iPhone desconocida.",
+    "Apply at next CarPlay start": "Aplicar al volver a iniciar CarPlay"
   }
 }

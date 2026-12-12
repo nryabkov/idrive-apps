@@ -114,9 +114,13 @@
     "Request ETA": "ขอเวลาถึงโดยประมาณ",
     "Request top-aligned manoeuvres": "แสดงคำแนะนำการเลี้ยวด้านบน",
     "Waiting for map service": "กำลังรอบริการแผนที่",
-    "Update the map service to edit the URL": "อัปเดตบริการแผนที่เพื่อแก้ไข URL",
     "Map service could not read or save the URL": "ไม่สามารถอ่านหรือบันทึก URL",
-    "Saved URL (delivery unverified): {0}": "URL ที่บันทึกไว้ (ยังไม่ยืนยันการส่ง): {0}",
-    "Fit map between gauges": "ปรับแผนที่ให้พอดีระหว่างมาตรวัด"
+    "Fit map between gauges": "ปรับแผนที่ให้พอดีระหว่างมาตรวัด",
+    "Update the map service to apply changes": "อัปเดตบริการแผนที่เพื่อใช้การเปลี่ยนแปลง",
+    "Saved. Press Apply below.": "บันทึกแล้ว กดใช้ด้านล่าง",
+    "Waiting for CarPlay to restart": "กำลังรอให้ CarPlay เริ่มใหม่",
+    "Standard map": "แผนที่มาตรฐาน",
+    "Request loaded. Phone response unknown.": "โหลดคำขอแล้ว ยังไม่ทราบการตอบกลับจาก iPhone",
+    "Apply at next CarPlay start": "ใช้เมื่อเริ่ม CarPlay ครั้งถัดไป"
   }
 }

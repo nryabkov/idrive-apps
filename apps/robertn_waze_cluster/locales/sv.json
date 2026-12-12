@@ -114,9 +114,13 @@
     "Request ETA": "Begär ankomsttid",
     "Request top-aligned manoeuvres": "Visa manövrer överst",
     "Waiting for map service": "Väntar på karttjänsten",
-    "Update the map service to edit the URL": "Uppdatera karttjänsten för att ändra URL:en",
     "Map service could not read or save the URL": "Det gick inte att läsa eller spara URL:en",
-    "Saved URL (delivery unverified): {0}": "Sparad URL (leverans obekräftad): {0}",
-    "Fit map between gauges": "Anpassa kartan mellan mätarna"
+    "Fit map between gauges": "Anpassa kartan mellan mätarna",
+    "Update the map service to apply changes": "Uppdatera karttjänsten för att tillämpa ändringarna",
+    "Saved. Press Apply below.": "Sparat. Tryck på Tillämpa nedan.",
+    "Waiting for CarPlay to restart": "Väntar på att CarPlay startar om",
+    "Standard map": "Standardkarta",
+    "Request loaded. Phone response unknown.": "Begäran inläst. Okänt svar från iPhone.",
+    "Apply at next CarPlay start": "Tillämpa nästa gång CarPlay startar"
   }
 }

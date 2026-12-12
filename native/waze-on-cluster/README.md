@@ -322,9 +322,28 @@ own slot.
 
 ### Settings
 
+Maps on Cluster 0.7.3 uses the four preferences in
+`/var/opt/waze-on-cluster/cluster-scene-options.json`. Saving a checkbox edits
+the selection shared by all drivers. Applying a selection uses the existing
+CarPlay plan and changes only the URL in the alternate display's ShowUI
+request. The initial display URL remains the standard map address. No
+arbitrary URL or display identifier is accepted. A receiver must support
+the full string and the existing plan must still be valid.
+
+The service leaves the running projection alone. A pending status lasts
+until the head unit's CarPlay service starts with the new selection.
+Loaded describes only the local request. The phone may ignore any option.
+Clear all four boxes and apply again for the standard request. The turn card
+is a separate layer and needs its own input for a speed sign.
+
+The offline integration check uses a synthetic receiver, fake SDK and
+renderer, the app entry module and the real control service. From this
+directory, run `node patch/test/patchd_patch_test.js --cluster-scene --scene-page`
+to check the visible rows before and after application and rollback.
+
 Settings are in `waze-on-cluster.conf` (documented inline), which each
 install writes anew. Besides it and the command line (the Android Auto
-crop, PATCH.md), the service reads only the app's saved choices
+crop, PATCH.md), the service reads the app's saved choices
 (`/var/opt/waze-on-cluster/map.state.conf` and the turn-box setting) and
 the opt-in settings in `/var/opt/waze-on-cluster/features.conf`. On the
 cluster the map goes on its map slot, or into a hosting app's scene or theme.

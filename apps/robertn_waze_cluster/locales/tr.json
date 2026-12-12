@@ -114,9 +114,13 @@
     "Request ETA": "Varış saatini iste",
     "Request top-aligned manoeuvres": "Manevraları üstte göster",
     "Waiting for map service": "Harita hizmeti bekleniyor",
-    "Update the map service to edit the URL": "URL’yi düzenlemek için harita hizmetini güncelleyin",
     "Map service could not read or save the URL": "URL okunamadı veya kaydedilemedi",
-    "Saved URL (delivery unverified): {0}": "Kayıtlı URL (teslim doğrulanmadı): {0}",
-    "Fit map between gauges": "Haritayı göstergeler arasına sığdır"
+    "Fit map between gauges": "Haritayı göstergeler arasına sığdır",
+    "Update the map service to apply changes": "Değişiklikler için harita hizmetini güncelleyin",
+    "Saved. Press Apply below.": "Kaydedildi. Aşağıda Uygula’ya basın.",
+    "Waiting for CarPlay to restart": "CarPlay’in yeniden başlaması bekleniyor",
+    "Standard map": "Standart harita",
+    "Request loaded. Phone response unknown.": "İstek yüklendi. iPhone yanıtı bilinmiyor.",
+    "Apply at next CarPlay start": "CarPlay’in bir sonraki açılışında uygula"
   }
 }

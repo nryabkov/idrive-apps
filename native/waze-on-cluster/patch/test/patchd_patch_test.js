@@ -50,8 +50,9 @@ function ok(name, cond, detail) {
     if (!cond) fails++;
 }
 
-if (!fs.existsSync(SRC)) { process.stdout.write('SKIP: set CARPLAY_BIN to a copy of the unit\'s /usr/bin/carplay (carplay 22.28.3)\n'); process.exit(0); }
-var SRCBUF = fs.readFileSync(SRC);
+var sceneTrial = process.argv.indexOf('--cluster-scene') >= 0;
+if (!sceneTrial && !fs.existsSync(SRC)) { process.stdout.write('SKIP: set CARPLAY_BIN to a copy of the unit\'s /usr/bin/carplay (carplay 22.28.3)\n'); process.exit(0); }
+var SRCBUF = sceneTrial ? require('./synthetic_carplay.js').build({}).buf : fs.readFileSync(SRC);
 
 var dir = tmp.dir();
 
@@ -241,7 +242,7 @@ var patchd = cp.spawn(process.execPath, [PATCHD], {
         WOC_PASSWD: PASSWD,
         WOC_REMOUNT_LOCK: path.join(dir, 'sock', 'remount.lock'),
         WOC_PROC: PROC,
-        NODE_OPTIONS: '--require=' + CRASH_HOOK,
+        NODE_OPTIONS: sceneTrial ? '' : '--require=' + CRASH_HOOK,
     }),
     stdio: ['ignore', 'pipe', 'inherit'],
 });
@@ -296,9 +297,69 @@ function rebootCmd(cmd) {
 }
 function rebootCount() { return fs.readFileSync(REBOOTS, 'utf8').split('\n').filter(Boolean).length; }
 
+/* Exercise the tile's socket protocol with the real service, no vendor input.
+ * The existing configuration is a map running with no scene parameters. */
+async function sceneTest() {
+    var assert = require('assert');
+    var base = 'maps:/car/instrumentcluster/map';
+    var full = base + '?showSpeedLimit=yes&showCompass=yes&showETA=yes&maneuverLayout=topAligned';
+    var keys = ['showSpeedLimit', 'showCompass', 'showETA', 'maneuverLayout'];
+    var dummy = dummyCarplay();
+    var plan = path.join(STATE, 'inmem-carplay.plan');
+    function check(r, stage, planned, mask) {
+        assert(r.scene && r.scene.stage === stage, 'expected ' + stage + ' / ' + JSON.stringify(r));
+        assert.strictEqual(r.scene.plannedMask, planned);
+        assert.strictEqual(r.scene.mask, mask);
+        assert.strictEqual(r.scene.plannedUrl, planned ? full : base);
+        assert.strictEqual(r.scene.canApply, planned !== mask);
+        assert.strictEqual(r.scene.editable, true);
+        console.log('ok   cluster scene ' + stage + ' saved=' + mask + ' plan=' + planned);
+    }
+    fs.writeFileSync(TGT, SRCBUF);
+    setRecmgr(['HBAdasMgu'], true);
+    setUnit('ok', dummy.pid);
+    assert.strictEqual(carplayStarts(), 'stock');
+    var r = await op({ cmd: 'apply', panel: 'high', mode: 'avb' });
+    assert.strictEqual(r.pending, 'apply', JSON.stringify(r));
+    assert.strictEqual(nextStart(), 'patched');
+    check(await settled({ cmd: 'status' }), 'loaded', 0, 0);
+    var original = fs.readFileSync(plan);
+    var prior = inmemRecord().args;
+    for (var i = 0; i < keys.length; ++i)
+        r = await settled({ cmd: 'scene-option', key: keys[i], enabled: true });
+    check(r, 'saved', 0, 15);
+    assert(original.equals(fs.readFileSync(plan)));
+    r = await settled({ cmd: 'scene-apply', mask: 1 });
+    assert.strictEqual(r.state, 'error');
+    assert(original.equals(fs.readFileSync(plan)));
+    check(await settled({ cmd: 'scene-apply', mask: 15 }), 'pending', 15, 15);
+    assert.deepStrictEqual(inmemRecord().args, prior.concat(['--scene-mask', '15']));
+    assert.strictEqual(nextStart(), 'patched');
+    check(await settled({ cmd: 'status' }), 'loaded', 15, 15);
+    for (i = 0; i < keys.length; ++i)
+        r = await settled({ cmd: 'scene-option', key: keys[i], enabled: false });
+    check(r, 'saved', 15, 0);
+    check(await settled({ cmd: 'scene-apply', mask: 0 }), 'pending', 0, 0);
+    assert(original.equals(fs.readFileSync(plan)));
+    assert.deepStrictEqual(inmemRecord().args, prior);
+    assert.strictEqual(nextStart(), 'patched');
+    check(await settled({ cmd: 'status' }), 'loaded', 0, 0);
+    if (process.argv.indexOf('--scene-page') >= 0) {
+        await require('../../../../apps/robertn_waze_cluster/tools/test_page.js').scenePage(SOCK, nextStart);
+        assert(original.equals(fs.readFileSync(plan)));
+        assert.deepStrictEqual(inmemRecord().args, prior);
+    }
+    assert.strictEqual(rebootCount(), 0);
+    assert.strictEqual(restartCalls(newCalls()).length, 0);
+    assert.strictEqual(mountCalls().length, 0);
+    assert.strictEqual(dummy.signalCode, null);
+    assert(onDisk().equals(SRCBUF));
+}
+
 async function main() {
     /* patchd's line once its socket takes connections (the file is there a moment before) */
     for (var i = 0; i < 200 && patchdLog.indexOf('patchd listening on') < 0; i++) await sleep(25);
+    if (sceneTrial) return sceneTest();
     var r, calls, dummy, rc, res;
 
     /* Status of a patch an earlier release wrote to the file: patched needs

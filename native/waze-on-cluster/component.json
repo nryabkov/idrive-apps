@@ -64,6 +64,11 @@
       "mode": "0644"
     },
     {
+      "path": "cluster_scene.js",
+      "from": "patch/cluster_scene.js",
+      "mode": "0644"
+    },
+    {
       "path": "carplay_locate.js",
       "from": "patch/carplay_locate.js",
       "mode": "0644"

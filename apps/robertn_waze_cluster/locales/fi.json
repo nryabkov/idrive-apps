@@ -114,9 +114,13 @@
     "Request ETA": "Pyydä saapumisaikaa",
     "Request top-aligned manoeuvres": "Näytä ajo-ohjeet ylhäällä",
     "Waiting for map service": "Odotetaan karttapalvelua",
-    "Update the map service to edit the URL": "Päivitä karttapalvelu URL-osoitteen muokkaamiseksi",
     "Map service could not read or save the URL": "URL-osoitteen luku tai tallennus epäonnistui",
-    "Saved URL (delivery unverified): {0}": "Tallennettu URL (toimitusta ei vahvistettu): {0}",
-    "Fit map between gauges": "Sovita kartta mittarien väliin"
+    "Fit map between gauges": "Sovita kartta mittarien väliin",
+    "Update the map service to apply changes": "Ota muutokset käyttöön päivittämällä karttapalvelu",
+    "Saved. Press Apply below.": "Tallennettu. Valitse alta Käytä.",
+    "Waiting for CarPlay to restart": "Odotetaan CarPlayn uudelleenkäynnistystä",
+    "Standard map": "Vakiokartta",
+    "Request loaded. Phone response unknown.": "Pyyntö ladattu. iPhonen vastausta ei tiedetä.",
+    "Apply at next CarPlay start": "Käytä CarPlayn käynnistyessä uudelleen"
   }
 }

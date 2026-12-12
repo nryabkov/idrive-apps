@@ -114,9 +114,13 @@
     "Request ETA": "Αίτημα ώρας άφιξης",
     "Request top-aligned manoeuvres": "Εμφάνιση ελιγμών επάνω",
     "Waiting for map service": "Αναμονή για την υπηρεσία χαρτών",
-    "Update the map service to edit the URL": "Ενημερώστε την υπηρεσία χαρτών για αλλαγή URL",
     "Map service could not read or save the URL": "Αδυναμία ανάγνωσης ή αποθήκευσης URL",
-    "Saved URL (delivery unverified): {0}": "Αποθηκευμένο URL (μη επιβεβαιωμένη παράδοση): {0}",
-    "Fit map between gauges": "Προσαρμογή χάρτη ανάμεσα στα όργανα"
+    "Fit map between gauges": "Προσαρμογή χάρτη ανάμεσα στα όργανα",
+    "Update the map service to apply changes": "Ενημερώστε την υπηρεσία χαρτών για εφαρμογή των αλλαγών",
+    "Saved. Press Apply below.": "Αποθηκεύτηκε. Πατήστε Εφαρμογή παρακάτω.",
+    "Waiting for CarPlay to restart": "Αναμονή επανεκκίνησης του CarPlay",
+    "Standard map": "Τυπικός χάρτης",
+    "Request loaded. Phone response unknown.": "Το αίτημα φορτώθηκε. Άγνωστη απάντηση iPhone.",
+    "Apply at next CarPlay start": "Εφαρμογή στην επόμενη εκκίνηση του CarPlay"
   }
 }

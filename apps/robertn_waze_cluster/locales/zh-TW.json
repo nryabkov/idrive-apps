@@ -116,9 +116,13 @@
     "Request ETA": "要求預計抵達時間",
     "Request top-aligned manoeuvres": "在頂端顯示轉向提示",
     "Waiting for map service": "正在等待地圖服務",
-    "Update the map service to edit the URL": "請更新地圖服務以編輯 URL",
     "Map service could not read or save the URL": "無法讀取或儲存 URL",
-    "Saved URL (delivery unverified): {0}": "已儲存的 URL（尚未確認送達）：{0}",
-    "Fit map between gauges": "將地圖縮放至儀表之間"
+    "Fit map between gauges": "將地圖縮放至儀表之間",
+    "Update the map service to apply changes": "請更新地圖服務以套用變更",
+    "Saved. Press Apply below.": "已儲存。請按下方的「套用」。",
+    "Waiting for CarPlay to restart": "正在等待 CarPlay 重新啟動",
+    "Standard map": "標準地圖",
+    "Request loaded. Phone response unknown.": "已載入要求，尚無法確認 iPhone 的回應。",
+    "Apply at next CarPlay start": "下次啟動 CarPlay 時套用"
   }
 }

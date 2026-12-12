@@ -114,9 +114,13 @@
     "Request ETA": "Érkezési idő kérése",
     "Request top-aligned manoeuvres": "Manőverek megjelenítése felül",
     "Waiting for map service": "Várakozás a térképszolgáltatásra",
-    "Update the map service to edit the URL": "Az URL módosításához frissítse a térképszolgáltatást",
     "Map service could not read or save the URL": "Az URL olvasása vagy mentése sikertelen",
-    "Saved URL (delivery unverified): {0}": "Mentett URL (kézbesítés nincs megerősítve): {0}",
-    "Fit map between gauges": "Térkép igazítása a műszerek közé"
+    "Fit map between gauges": "Térkép igazítása a műszerek közé",
+    "Update the map service to apply changes": "A módosításokhoz frissítse a térképszolgáltatást",
+    "Saved. Press Apply below.": "Mentve. Nyomja meg alul az Alkalmaz gombot.",
+    "Waiting for CarPlay to restart": "Várakozás a CarPlay újraindítására",
+    "Standard map": "Normál térkép",
+    "Request loaded. Phone response unknown.": "Kérés betöltve. Az iPhone válasza ismeretlen.",
+    "Apply at next CarPlay start": "Alkalmazás a CarPlay következő indításakor"
   }
 }

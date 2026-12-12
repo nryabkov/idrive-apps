@@ -114,9 +114,13 @@
     "Request ETA": "Запрашивать время прибытия",
     "Request top-aligned manoeuvres": "Показывать манёвры сверху",
     "Waiting for map service": "Ожидание службы карты",
-    "Update the map service to edit the URL": "Обновите службу карты для настройки URL",
     "Map service could not read or save the URL": "Сбой чтения или записи URL",
-    "Saved URL (delivery unverified): {0}": "Сохранённый URL (передача не подтверждена): {0}",
-    "Fit map between gauges": "Вписать карту между шкалами"
+    "Fit map between gauges": "Вписать карту между шкалами",
+    "Update the map service to apply changes": "Обновите службу карты для применения настроек",
+    "Saved. Press Apply below.": "Сохранено. Нажмите «Применить» ниже.",
+    "Waiting for CarPlay to restart": "Ожидание перезапуска CarPlay",
+    "Standard map": "Обычная карта без доп. запросов",
+    "Request loaded. Phone response unknown.": "Запрос загружен. Ответ iPhone неизвестен.",
+    "Apply at next CarPlay start": "Применить при следующем запуске CarPlay"
   }
 }

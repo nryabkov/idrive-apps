@@ -18,6 +18,7 @@
 'use strict';
 
 var X86 = require('./x86_flow.js');
+var scene = require('./cluster_scene.js');
 
 var SINK_STOCK = 'avb://media_transport.avb_streaming.15?mime_type=video/H264';
 var SINK_NEXT = 'mCarPlay->GetDisplaySource(';
@@ -879,12 +880,14 @@ function branchIntoWhyNot(im, rs, a, b) {
  * strIs and callIs say which form each site holds: 'stock', 'patched' or
  * 'mixed', and strIs 'eta' for the form with the arrival-time card (its
  * call site reads 'patched'). */
-function locateShowUi(im, str, refs, inits, rela) {
+function locateShowUi(im, str, refs, inits, rela, readingPlan) {
     if (!str.setShowUi.err) return { ok: false, na: true, reason: 'ShowUI URL: not applicable (the build adds carplay.conf\'s SHOW_UI_OPTIONS to it)' };
     if (!im.starts.length) return { ok: false, reason: 'ShowUI URL: no function table' };
     if (str.showUi.err) return { ok: false, reason: 'ShowUI URL: ' + str.showUi.err.replace(/^self-start: ShowUI string/, 'ShowUI log text') };
     var buf = im.buf, s = str.showUi.off;
-    var strIs = buf.slice(s, s + SHOWUI_LEN).equals(SHOWUI_FORM) ? 'patched'
+    var profile = scene.identify(buf, s, SHOWUI_FORM);
+    var strIs = readingPlan && profile > 0 ? 'patched'
+        : buf.slice(s, s + SHOWUI_LEN).equals(SHOWUI_FORM) ? 'patched'
         : buf.slice(s, s + SHOWUI_LEN).equals(SHOWUI_ETA_FORM) ? 'eta'
         : buf[s + SHOWUI_AT - 1] === 0 || buf[s + SHOWUI_LEN - 1] === 0 ? 'mixed'
         : SHOWUI_EXPR.test(stringAt(buf, s)) ? 'stock' : null;
@@ -931,7 +934,22 @@ function locateShowUi(im, str, refs, inits, rela) {
     }
     var sVa = im.va(s);
     if (rela.some(function (a) { return a >= sVa && a < sVa + SHOWUI_LEN; })) return { ok: false, reason: 'ShowUI URL: a data pointer into the log text' };
+    /* A longer request is opt-in. The original 64-byte format stays valid on
+     * other versions. Require the entire known string, the same URL start,
+     * and exclusive use of the additional text, including its terminator. */
+    var available = profile >= 0 && SHOWUI_AT === scene.prefixSize && im.va(s + scene.limit - 1) === sVa + scene.limit - 1;
+    for (i = SHOWUI_LEN; available && i < scene.limit; i++) {
+        if ((refs[s + i] || []).length) available = false;
+    }
+    if (available) {
+        var collision = relocated(im, [['scene', s, scene.limit]]);
+        available = !collision.all && !collision.edits.length && !rela.some(function (a) {
+            return a >= sVa && a < sVa + scene.limit;
+        });
+    }
+    if (profile > 0 && (!readingPlan || !available)) return { ok: false, reason: 'unexpected cluster scene' };
     return {
+        sceneAvailable: available, sceneMask: available ? profile : null,
         ok: true, str: s, len: SHOWUI_LEN, call: at, callLen: SHOWUI_CALL, url: url, getter: getter.off, requestStream: rs.off,
         strIs: strIs, callIs: win.is, strBytes: SHOWUI_FORM.toString('hex'), strEtaBytes: SHOWUI_ETA_FORM.toString('hex'),
         callBytes: win.patched.toString('hex'), callStock: win.stock.toString('hex'),
@@ -1003,7 +1021,7 @@ function version(buf, pkg) {
  * reason } plus its offsets and stock/patched values. ok is true when the
  * first four were found; the map URL and ShowUI URL edits are applied where
  * they are found, and their reasons say why not. */
-function locate(buf) {
+function locate(buf, readingPlan) {
     var elf = parseElf(buf);
     var none = { ok: false, reason: 'not located' };
     if (!elf.load) return { ok: false, elf: false, reason: elf.reason, buildId: null, version: null, variant: none, sink: none, selfstart: none, res: none, mapurl: none, showui: none };
@@ -1014,7 +1032,7 @@ function locate(buf) {
     });
     if (sink.ok) for (var i = 0; i < sink.len; i++) offs.push(sink.offset + i);
     if (!spare.err) for (i = 0; i < SPARE_LEN; i++) offs.push(spare.off + i);
-    if (!str.showUi.err) for (i = 1; i < SHOWUI_LEN; i++) offs.push(str.showUi.off + i);
+    if (!str.showUi.err) for (i = 1; i < scene.limit; i++) offs.push(str.showUi.off + i);
     str.alt = namedString(buf, ALT_URL, /^maps:\/car\/instrumentcluster$/, 'ShowUI URL: alternate display URL');
     if (!str.alt.err) offs.push(str.alt.off);
     var refs = leaRefs(im, offs);
@@ -1038,7 +1056,7 @@ function locate(buf) {
     var inits = stringInits(im);
     out.mapurl = locateMapUrl(im, out.res, spare, refs, hit.addends, inits);
     if (out.mapurl.ok) refuse(relocated(im, [['mapurl', out.mapurl.slot, out.mapurl.len], ['mapurl', out.mapurl.lea, 7]]));
-    out.showui = locateShowUi(im, str, refs, inits, hit.addends);
+    out.showui = locateShowUi(im, str, refs, inits, hit.addends, readingPlan === true);
     if (out.showui.ok) refuse(relocated(im, [['showui', out.showui.str, out.showui.len], ['showui', out.showui.call, out.showui.callLen]]));
     var failed = [out.variant, out.sink, out.selfstart, out.res].filter(function (e) { return !e.ok; });
     out.ok = failed.length === 0;

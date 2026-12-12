@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Choose the CarPlay map options in the tile, then press **Apply at next CarPlay start**. The status shows when a selection is saved, waiting for restart or loaded on the head unit. The phone decides which options to honour. To restore the standard map, clear all four boxes and apply again.
+
 General now offers a switch to fit the complete cluster map between the gauges. Turn it off to restore the normal size. Requires waze-on-cluster 0.16.3.
 
 ## 0.7.2

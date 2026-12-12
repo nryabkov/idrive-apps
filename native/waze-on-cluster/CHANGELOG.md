@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Apply the four saved map preferences to the CarPlay request for the instrument cluster on supported receivers. Wait for CarPlay's next start and report whether it loaded the selection. The initial display address stays unchanged.
+
+Show the remaining trip distance on the turn card when guidance supplies it. Only a separate, recent and valid observation can add a speed sign to the card.
+
 Support a centered map at 75% of its normal width and height. The turn card keeps its usual size and position above or below the map arrow. Switching sizes preserves the HUD and decoder.
 
 ## 0.16.2

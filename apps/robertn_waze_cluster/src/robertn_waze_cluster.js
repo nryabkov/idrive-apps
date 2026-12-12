@@ -239,7 +239,7 @@ class WazeClusterApp extends OnlineApp {
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES);
         SCENE_KEYS.forEach((key, index) => names.push('wocScene' + index));
-        names.push('wocSceneStatus', 'wocClusterFit');
+        names.push('wocSceneStatus', 'wocSceneApply', 'wocClusterFit');
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
         const missing = names.filter((name) => !this._components[name]);
         if (missing.length) {
@@ -251,11 +251,19 @@ class WazeClusterApp extends OnlineApp {
                 const state = this._control.patchStatus;
                 const scene = state && state.scene;
                 delete this._written['selected:' + name];
-                if (scene && scene.options && this._control.connectedPatch()) {
+                if (scene && scene.transport === 'cluster-showui' && scene.editable && scene.options && this._control.connectedPatch()) {
                     this._control.patch.send({ cmd: 'scene-option', key, enabled: scene.options[key] !== true });
                 }
                 this._render();
             });
+        });
+        this._bind('wocSceneApply', () => {
+            const state = this._control.patchStatus;
+            const scene = state && state.scene;
+            if (this._control.connectedPatch() && scene && scene.transport === 'cluster-showui' &&
+                scene.canApply && scene.editable && Number.isInteger(scene.mask)) {
+                this._control.patch.send({ cmd: 'scene-apply', mask: scene.mask });
+            }
         });
         this._bind('wocClusterFit', () => this._control.toggleClusterFit());
         this._bind(ENABLE_NAME, () => this._control.enableMap());
@@ -596,17 +604,27 @@ class WazeClusterApp extends OnlineApp {
         this._setSelected('wocClusterFit', c.clusterFit() === true);
         const sceneLabels = [t('Request speed limit'), t('Request compass'), t('Request ETA'), t('Request top-aligned manoeuvres')];
         const scene = c.connectedPatch() && c.patchStatus && c.patchStatus.scene;
+        const capable = !!(scene && scene.transport === 'cluster-showui');
+        const editable = !!(capable && scene.options && scene.editable);
         SCENE_KEYS.forEach((key, index) => {
             const name = 'wocScene' + index;
             this._write(name, sceneLabels[index]);
-            this._setEnabled(name, !!(scene && scene.options));
+            this._setEnabled(name, editable);
             this._setSelected(name, !!(scene && scene.options && scene.options[key]));
         });
         const sceneStatus = !c.connectedPatch() ? t('Waiting for map service')
-            : !scene ? t('Update the map service to edit the URL')
-            : scene.error ? t('Map service could not read or save the URL')
-            : t('Saved URL (delivery unverified): {0}', scene.url);
+            : scene && scene.error ? t('Map service could not read or save the URL')
+            : !capable ? t('Update the map service to apply changes')
+            : c.patchStatus.state === 'error' || scene.refused ? t('Failed')
+            : scene.stage === 'busy' ? t('Starting…')
+            : scene.stage === 'map-off' ? t('Cluster map: {0}', t('Off'))
+            : scene.stage === 'saved' ? t('Saved. Press Apply below.')
+            : scene.stage === 'pending' ? t('Waiting for CarPlay to restart')
+            : scene.stage === 'loaded' ? (scene.plannedMask === 0 ? t('Standard map') : t('Request loaded. Phone response unknown.'))
+            : t('Unavailable');
         this._write('wocSceneStatus', sceneStatus);
+        this._write('wocSceneApply', t('Apply at next CarPlay start'));
+        this._setEnabled('wocSceneApply', editable && !!scene.canApply);
         this._write(STATUS_NAME, c.statusText());
         this._write(MAP_NAME, c.mapText());
         this._write(AA_STATUS_NAME, c.aaStatusText());

@@ -114,9 +114,13 @@
     "Request ETA": "Zahtevaj čas prihoda",
     "Request top-aligned manoeuvres": "Prikaži manevre na vrhu",
     "Waiting for map service": "Čakanje na storitev zemljevidov",
-    "Update the map service to edit the URL": "Za urejanje URL-ja posodobite storitev zemljevidov",
     "Map service could not read or save the URL": "URL-ja ni bilo mogoče prebrati ali shraniti",
-    "Saved URL (delivery unverified): {0}": "Shranjeni URL (dostava ni potrjena): {0}",
-    "Fit map between gauges": "Prilagodi zemljevid prostoru med merilniki"
+    "Fit map between gauges": "Prilagodi zemljevid prostoru med merilniki",
+    "Update the map service to apply changes": "Za uveljavitev sprememb posodobite storitev zemljevidov",
+    "Saved. Press Apply below.": "Shranjeno. Spodaj pritisnite Uporabi.",
+    "Waiting for CarPlay to restart": "Čakanje na ponovni zagon CarPlay",
+    "Standard map": "Običajni zemljevid",
+    "Request loaded. Phone response unknown.": "Zahteva naložena. Odgovor iPhona ni znan.",
+    "Apply at next CarPlay start": "Uporabi ob naslednjem zagonu CarPlay"
   }
 }

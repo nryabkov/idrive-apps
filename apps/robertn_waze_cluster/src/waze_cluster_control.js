@@ -1410,6 +1410,10 @@ class WazeClusterControl extends EventEmitter {
             }
             this.emit('change');
         } else if (msg.ev === 'refused') {
+            if ((msg.cmd === 'scene-option' || msg.cmd === 'scene-apply') && this.patchStatus && this.patchStatus.scene) {
+                this.patchStatus.scene.refused = true;
+                this.emit('change');
+            }
             this._log.info(`patchd refused ${msg.cmd}: ${msg.reason}`);
             if (msg.cmd === 'aa-card') {
                 this._cardAsked = null;

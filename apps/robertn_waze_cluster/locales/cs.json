@@ -114,9 +114,13 @@
     "Request ETA": "Vyžádat čas příjezdu",
     "Request top-aligned manoeuvres": "Zobrazit manévry nahoře",
     "Waiting for map service": "Čekání na mapovou službu",
-    "Update the map service to edit the URL": "Pro úpravu URL aktualizujte mapovou službu",
     "Map service could not read or save the URL": "URL se nepodařilo načíst nebo uložit",
-    "Saved URL (delivery unverified): {0}": "Uložená URL (doručení nepotvrzeno): {0}",
-    "Fit map between gauges": "Vměstnat mapu mezi ukazatele"
+    "Fit map between gauges": "Vměstnat mapu mezi ukazatele",
+    "Update the map service to apply changes": "Pro použití změn aktualizujte mapovou službu",
+    "Saved. Press Apply below.": "Uloženo. Níže stiskněte Použít.",
+    "Waiting for CarPlay to restart": "Čeká se na restart CarPlay",
+    "Standard map": "Standardní mapa",
+    "Request loaded. Phone response unknown.": "Požadavek načten. Odpověď iPhonu není známa.",
+    "Apply at next CarPlay start": "Použít při příštím spuštění CarPlay"
   }
 }

@@ -74,9 +74,9 @@ The app is in the head unit's display language.
 - **Hide BMW's turn box:** ticked (the default), BMW's turn-by-turn box on
   the cluster is hidden while the map shows.
 - **Turn card:** the next manoeuvre (arrow, distance, road), the arrival
-  time and the time left drawn over the cluster map during a route: **At the top** (the
-  default), **Below the arrow** or **Off**. With CarPlay, your phone draws no
-  turn card or arrival time of its own on the cluster map. Android Auto draws
+  time, time left and remaining distance when available drawn over the cluster map
+  during a route. Choose **At the top** (the default), **Below the arrow** or **Off**.
+  The map service draws this card separately from the phone's video. Android Auto draws
   its own, so ours shows over it only once you choose a place.
 - **Show an example:** an example turn card on the cluster for 10 seconds,
   to see where it sits.
@@ -99,6 +99,18 @@ The app is in the head unit's display language.
   map sits on the HUD.
 
 **CarPlay** and **Android Auto**
+
+The CarPlay section also lets you request the posted speed limit, compass,
+arrival time and top-aligned manoeuvres for the cluster map. This requires
+waze-on-cluster 0.16.3 or later and a supported receiver.
+
+1. Select the options. This saves the choice for all drivers.
+2. Press **Apply at next CarPlay start**. The current projection continues.
+3. Wait for the head unit's CarPlay service to start again. The tile reports
+   when it has loaded the request. Merely reconnecting the phone may leave
+   the same service running. The navigation app decides which options appear.
+4. To restore the standard request, clear all four options, apply again and
+   wait for the next start. The other map settings are preserved.
 
 - **Status:** whether the map is on for that phone type.
 - **Patch** and **Remove patch:** see

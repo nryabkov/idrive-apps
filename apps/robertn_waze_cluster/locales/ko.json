@@ -114,9 +114,13 @@
     "Request ETA": "도착 예정 시간 요청",
     "Request top-aligned manoeuvres": "회전 안내를 상단에 표시",
     "Waiting for map service": "지도 서비스 대기 중",
-    "Update the map service to edit the URL": "URL을 수정하려면 지도 서비스를 업데이트하세요",
     "Map service could not read or save the URL": "URL을 읽거나 저장할 수 없습니다",
-    "Saved URL (delivery unverified): {0}": "저장된 URL(전달 미확인): {0}",
-    "Fit map between gauges": "계기 사이에 지도 맞추기"
+    "Fit map between gauges": "계기 사이에 지도 맞추기",
+    "Update the map service to apply changes": "변경 사항을 적용하려면 지도 서비스를 업데이트하세요",
+    "Saved. Press Apply below.": "저장했습니다. 아래의 적용을 누르세요.",
+    "Waiting for CarPlay to restart": "CarPlay가 다시 시작되기를 기다리는 중",
+    "Standard map": "기본 지도",
+    "Request loaded. Phone response unknown.": "요청을 불러왔습니다. iPhone 응답은 확인되지 않았습니다.",
+    "Apply at next CarPlay start": "다음 CarPlay 시작 시 적용"
   }
 }

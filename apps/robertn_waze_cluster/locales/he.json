@@ -114,9 +114,13 @@
     "Request ETA": "בקש שעת הגעה",
     "Request top-aligned manoeuvres": "הצג הנחיות פנייה למעלה",
     "Waiting for map service": "ממתין לשירות המפות",
-    "Update the map service to edit the URL": "יש לעדכן את שירות המפות כדי לערוך את הכתובת",
     "Map service could not read or save the URL": "קריאת הכתובת או שמירתה נכשלה",
-    "Saved URL (delivery unverified): {0}": "כתובת שמורה (המסירה לא אומתה): {0}",
-    "Fit map between gauges": "התאמת המפה בין המחוונים"
+    "Fit map between gauges": "התאמת המפה בין המחוונים",
+    "Update the map service to apply changes": "יש לעדכן את שירות המפות כדי להחיל את השינויים",
+    "Saved. Press Apply below.": "נשמר. יש ללחוץ על החלה למטה.",
+    "Waiting for CarPlay to restart": "בהמתנה להפעלה מחדש של CarPlay",
+    "Standard map": "מפה רגילה",
+    "Request loaded. Phone response unknown.": "הבקשה נטענה. תגובת ה-iPhone אינה ידועה.",
+    "Apply at next CarPlay start": "החלה בהפעלה הבאה של CarPlay"
   }
 }

@@ -105,6 +105,7 @@ var fs = require('fs');
 var crypto = require('crypto');
 var path = require('path');
 var locator = require('./carplay_locate.js');
+var scene = require('./cluster_scene.js');
 var headUnit = require('./head_unit.js');
 var record = require('./patch_record.js');
 var fileMode = require('./file_mode.js');
@@ -292,8 +293,8 @@ function geomText(g) { return g.w + 'x' + g.h + ' at ' + g.mmw + 'x' + g.mmh + '
 /* A geometry as one string, for the patch record. */
 function resKey(g) { return g.w + 'x' + g.h + '/' + g.mmw + 'x' + g.mmh + '/' + g.safew + 'x' + g.safeh + '+' + g.safex + '+' + g.safey; }
 
-function classify(buf) {
-    var loc = locator.locate(buf);
+function classify(buf, readingPlan) {
+    var loc = locator.locate(buf, readingPlan === true);
     if (!loc.elf) return { ok: false, reason: loc.reason, loc: loc, size: buf.length };
     return { ok: true, loc: loc, size: buf.length, variant: variantState(buf, loc.variant), sink: sinkState(buf, loc.sink),
              selfstart: selfstartState(buf, loc.selfstart), res: resState(buf, loc.res), mapurl: mapUrlState(loc.mapurl), showui: showUiState(loc.showui) };
@@ -368,6 +369,7 @@ function describe(name, s) {
     if (name === 'showui') return s.state === 'absent' ? 'NOT APPLIED (' + s.reason + ')'
         : s.state === 'original' ? 'ORIGINAL (ShowUI asks the phone for ' + locator.ALT_URL + ')'
         : s.state === 'eta' ? 'PATCHED WITH ETA (ShowUI asks the phone for ' + SHOWUI_ETA_URL + '; the patch writes ' + SHOWUI_URL + ')'
+        : s.sceneMask ? 'PATCHED (cluster ShowUI request: ' + scene.urls[s.sceneMask] + ')'
         : 'PATCHED (ShowUI asks the phone for ' + SHOWUI_URL + ', the map alone)';
     if (name === 'selfstart') return s.state === 'original' ? 'ORIGINAL (waits for NavController; stream never starts)' : 'SELF-START (CarPlay starts the cluster stream itself)';
     return s.state === 'original' ? 'ORIGINAL (IC_HIGH advertises ' + s.res.w + 'x' + s.res.h + ')' : 'PATCHED (IC_HIGH advertises ' + geomText(s.res) + ')';
@@ -589,7 +591,7 @@ function restorePlan(target, cur, c) {
  * the edited image does not read as exactly the requested state, at the
  * same sites, changed only in the edit regions; null when it does) }. The
  * in-memory plan (plan) comes from here. */
-function edited(buf, c, orig, panel, sinkUrl, wantRes) {
+function edited(buf, c, orig, panel, sinkUrl, wantRes, sceneMask) {
     var slotLen = locator.SINK_STOCK.length;
     var loc = c.loc, out = Buffer.from(buf), changed = [];
     function put(what, off, bytes) {
@@ -627,18 +629,29 @@ function edited(buf, c, orig, panel, sinkUrl, wantRes) {
     /* The URL edits, in every mode, where the build has them. */
     var writes = { mapurl: c.mapurl.state !== 'absent', showui: c.showui.state !== 'absent', res: wantRes };
     if (writes.mapurl) c.mapurl.sites.forEach(function (s) { put('map URL -> ' + MAP_URL, s[0], Buffer.from(s[1], 'hex')); });
-    if (writes.showui) c.showui.sites.forEach(function (s) { put('ShowUI URL -> ' + SHOWUI_URL, s[0], Buffer.from(s[1], 'hex')); });
+    if (sceneMask) {
+        /* Only the URL text changes. Keep the two existing record names
+         * and the existing display selection. A separate data record for
+         * the suffix keeps every line within the original size limit. */
+        var u = loc.showui;
+        if (!writes.mapurl || !writes.showui || !u.sceneAvailable || u.strIs !== 'stock') return { wrong: 'unsupported cluster scene' };
+        var text = scene.parts(sceneMask, u.len);
+        c.showui.sites[0] = [u.str, text[0]];
+        c.showui.sites.push([u.str + u.len, text[1]]);
+    }
+    if (writes.showui) c.showui.sites.forEach(function (s) { put('ShowUI URL -> ' + scene.urls[sceneMask || 0], s[0], Buffer.from(s[1], 'hex')); });
 
 
     /* The edited image must read as exactly the requested state, at the same
      * sites, changed only in the edit regions, before it is written. */
-    var cc = classify(out);
+    var cc = classify(out, !!sceneMask);
     var wrong = !sameBuild(c, cc) ? 'the edit sites' : cc.variant.panel !== panel ? 'variant'
         : cc.sink.state !== (sinkUrl !== undefined ? 'redirected' : 'original') ? 'sink'
         : cc.selfstart.state !== 'patched' ? 'self-start'
         : cc.res.state !== (wantRes ? 'patched' : 'original') ? 'resolution'
         : cc.mapurl.state !== (writes.mapurl ? 'patched' : 'absent') ? 'map URL'
         : cc.showui.state !== (writes.showui ? 'patched' : 'absent') ? 'ShowUI URL'
+        : sceneMask && cc.loc.showui.sceneMask !== sceneMask ? 'cluster scene readback'
         : !onlyRegionsDiffer(buf, out, regions(c)) ? 'bytes outside the edit regions' : null;
     return { out: out, changed: changed, writes: writes, wrong: wrong };
 }
@@ -845,7 +858,7 @@ function overlay(buf, text) {
  * 'unreadable'), variant (the coding's KI_KOMBI_VARIANT, coding.js NUMBER;
  * null when unreadable), writes,
  * planSha256. */
-function cmdPlan(target, panel, capture, sink, res, safe, kombiDir, outFile) {
+function cmdPlan(target, panel, capture, sink, res, safe, kombiDir, outFile, sceneMask) {
     var hu = headUnit.refused();
     if (hu) die('refusing: ' + hu);
     if (!outFile) die('plan needs --out <file>');
@@ -860,7 +873,7 @@ function cmdPlan(target, panel, capture, sink, res, safe, kombiDir, outFile) {
     if (why) die('in memory needs the pristine build on disk: ' + why);
     /* the default safe area for what the plan asks the phone for */
     var wantRes = resFor(panel, res, safe, c.showui.state !== 'absent');
-    var e = edited(buf, c, buf, panel, sinkUrl, wantRes);
+    var e = edited(buf, c, buf, panel, sinkUrl, wantRes, sceneMask);
     if (e.wrong) die('refusing: the edited image does not verify (' + e.wrong + ')');
     var p = planText(buf, e.out, c);
     if (p.err) die('refusing: ' + p.err);
@@ -883,8 +896,28 @@ function cmdOverlay(target, planFile) {
     try { text = fs.readFileSync(planFile, 'utf8'); } catch (e) { line('overlay', 'NO — ' + e.message); return; }
     var o = overlay(buf, text);
     if (o.err) { line('overlay', 'NO — ' + o.err); return; }
-    var c = classify(o.buf);
+    var c = classify(o.buf, true);
     if (!c.ok) { line('overlay', 'NO — ' + c.reason); return; }
+    var u = c.loc.showui;
+    if (o.edits.indexOf('showui-3') >= 0 || u.sceneMask > 0) {
+        var orig = classify(buf), mask = u.sceneMask;
+        if (!mask || !orig.loc.showui.sceneAvailable || orig.loc.showui.strIs !== 'stock' ||
+                orig.loc.showui.str !== u.str || c.showui.state !== 'patched' || c.mapurl.state !== 'patched' ||
+                orig.loc.showui.call !== u.call || orig.loc.showui.url !== u.url) {
+            line('overlay', 'NO — cluster scene mismatch'); return;
+        }
+        var data = scene.parts(mask, u.len), edits = parsePlan(text).edits;
+        var head = edits.filter(function (e) { return e.name === 'showui-1'; });
+        var tail = edits.filter(function (e) { return e.name === 'showui-3'; });
+        if (head.length !== 1 || tail.length !== 1 || tail[0].va !== head[0].va + u.len ||
+                head[0].patched.toString('hex') !== data[0] || tail[0].patched.toString('hex') !== data[1] ||
+                head[0].stock.length !== u.len || tail[0].stock.length !== tail[0].patched.length) {
+            line('overlay', 'NO — incomplete cluster scene'); return;
+        }
+        c.showui.sceneMask = mask;
+    }
+    line('scene', u.sceneAvailable && c.showui.state === 'patched' && c.mapurl.state === 'patched' ?
+        String(u.sceneMask) : 'unavailable');
     EDITS.concat(URL_EDITS).forEach(function (e) { line(e, describe(e, c[e])); });
     line('edits', o.edits.join(' '));
     line('overlay', 'ok');
@@ -923,6 +956,9 @@ function parseArgs(argv) {
         else if (t === '--panel') a.panel = argv[++i];
         else if (t === '--out') a.out = argv[++i];
         else if (t === '--plan') a.plan = argv[++i];
+        else if (t === '--scene-mask') {
+            if (a.sceneMask !== undefined || (a.sceneMask = scene.maskOf(argv[++i])) < 0) die('invalid or duplicate scene mask');
+        }
         else if (t === '--capture') {
             /* A missing or flag-shaped value is an error, not "no capture". */
             a.capture = (i + 1 < argv.length && argv[i + 1].indexOf('--') !== 0) ? argv[++i] : null;
@@ -945,7 +981,7 @@ function main() {
     else if (cmd === 'probe') cmdProbe(a.target || a._[1] || '/usr/bin/carplay');
     else if (cmd === 'revert') cmdRevert(target, a.yes, a.force, a.dropBackup);
     else if (cmd === 'verify') cmdVerify(target);
-    else if (cmd === 'plan') cmdPlan(target, a.panel, a.capture, a.sink, a.res, a.safe, a.kombi, a.out);
+    else if (cmd === 'plan') cmdPlan(target, a.panel, a.capture, a.sink, a.res, a.safe, a.kombi, a.out, a.sceneMask);
     else if (cmd === 'overlay') { cmdOverlay(target, a.plan); line('end', 'complete'); }
     else { process.stderr.write('usage: carplay_patch.js status|probe|revert|verify|plan|overlay [--target <file>] [--kombi <dir>] [--panel high|mid] [--capture <fifo> | --sink <url>] [--res WxH|stock] [--safe WxH+X+Y|full] [--unproven] [--yes] [--force] [--drop-backup]\n'); process.exit(2); }
 }

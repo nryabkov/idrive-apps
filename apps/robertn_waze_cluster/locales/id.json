@@ -114,9 +114,13 @@
     "Request ETA": "Minta waktu tiba",
     "Request top-aligned manoeuvres": "Tampilkan manuver di atas",
     "Waiting for map service": "Menunggu layanan peta",
-    "Update the map service to edit the URL": "Perbarui layanan peta untuk mengubah URL",
     "Map service could not read or save the URL": "URL tidak dapat dibaca atau disimpan",
-    "Saved URL (delivery unverified): {0}": "URL tersimpan (pengiriman belum dikonfirmasi): {0}",
-    "Fit map between gauges": "Paskan peta di antara indikator"
+    "Fit map between gauges": "Paskan peta di antara indikator",
+    "Update the map service to apply changes": "Perbarui layanan peta untuk menerapkan perubahan",
+    "Saved. Press Apply below.": "Tersimpan. Tekan Terapkan di bawah.",
+    "Waiting for CarPlay to restart": "Menunggu CarPlay dimulai ulang",
+    "Standard map": "Peta standar",
+    "Request loaded. Phone response unknown.": "Permintaan dimuat. Respons iPhone belum diketahui.",
+    "Apply at next CarPlay start": "Terapkan saat CarPlay dimulai lagi"
   }
 }
