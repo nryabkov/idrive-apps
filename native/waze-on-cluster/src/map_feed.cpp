@@ -149,6 +149,10 @@ void MapFeed::make_layer()
     else if (cfg_.rect.set())
         log_warn("render: map_rect %u,%u,%u,%u is outside %s (%ux%u); the map area instead", cfg_.rect.x,
                  cfg_.rect.y, cfg_.rect.w, cfg_.rect.h, cfg_.target.c_str(), tw, th);
+    if (cfg_.cluster_fit && cfg_.target == "map") {
+        const uint32_t width = q.w * 3 / 4, height = q.h * 3 / 4;
+        q = crk::QuadRect{q.x + (q.w - width) / 2, q.y + (q.h - height) / 2, width, height};
+    }
     /* The HUD, shown smaller than the decoded frame: the frame is scaled to
      * the size it is shown at (a multiple of 4 wide and high, as the
      * renderer and packed motion need), drawn 1:1 centred where the quad
@@ -442,6 +446,15 @@ void MapFeed::set_hud_keep_shown(bool keep)
         client_.set(layer_, lo_);
         log_info("render: HUD map %s", keep ? "kept shown over BMW's pop-ups" : "gives way to BMW's pop-ups");
     }
+}
+
+void MapFeed::set_cluster_fit(bool fit)
+{
+    if (cfg_.cluster_fit == fit)
+        return;
+    cfg_.cluster_fit = fit;
+    if (layer_)
+        remake_layer();
 }
 
 void MapFeed::set_hud_width(unsigned pct)

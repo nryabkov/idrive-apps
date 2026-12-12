@@ -116,6 +116,7 @@
     "Waiting for map service": "กำลังรอบริการแผนที่",
     "Update the map service to edit the URL": "อัปเดตบริการแผนที่เพื่อแก้ไข URL",
     "Map service could not read or save the URL": "ไม่สามารถอ่านหรือบันทึก URL",
-    "Saved URL (delivery unverified): {0}": "URL ที่บันทึกไว้ (ยังไม่ยืนยันการส่ง): {0}"
+    "Saved URL (delivery unverified): {0}": "URL ที่บันทึกไว้ (ยังไม่ยืนยันการส่ง): {0}",
+    "Fit map between gauges": "ปรับแผนที่ให้พอดีระหว่างมาตรวัด"
   }
 }

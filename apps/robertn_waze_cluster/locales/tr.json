@@ -116,6 +116,7 @@
     "Waiting for map service": "Harita hizmeti bekleniyor",
     "Update the map service to edit the URL": "URL’yi düzenlemek için harita hizmetini güncelleyin",
     "Map service could not read or save the URL": "URL okunamadı veya kaydedilemedi",
-    "Saved URL (delivery unverified): {0}": "Kayıtlı URL (teslim doğrulanmadı): {0}"
+    "Saved URL (delivery unverified): {0}": "Kayıtlı URL (teslim doğrulanmadı): {0}",
+    "Fit map between gauges": "Haritayı göstergeler arasına sığdır"
   }
 }

@@ -2153,6 +2153,19 @@ int main()
     const crs::Layer *hl = layer_on(2);
     const unsigned default_w = hl ? hl->params.rect.w : 0;
     ok("the default HUD map is the kit's fitted box, narrower than the HUD", hl && default_w > 0 && default_w < 800);
+    feeds.set_cluster_fit(true);
+    bpump(300, &f2);
+    const auto *fit = layer_on(0);
+    ok("fit: complete map in a centered 816x360 rect, HUD untouched",
+       fit && fit->params.rect.x == 136 && fit->params.rect.y == 60 &&
+       fit->params.rect.w == 816 && fit->params.rect.h == 360 &&
+       layer_on(2) && layer_on(2)->params.rect.w == default_w && feeds.status("decode").cluster_fit);
+    feeds.set_cluster_fit(false);
+    bpump(300, &f2);
+    fit = layer_on(0);
+    ok("fit off: original map rect restored",
+       fit && fit->params.rect.x == 0 && fit->params.rect.y == 0 &&
+       fit->params.rect.w == 1088 && fit->params.rect.h == 480 && !feeds.status("decode").cluster_fit);
     feeds.set_hud_width(100);
     bpump(300, &f2);
     hl = layer_on(2);

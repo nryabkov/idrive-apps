@@ -171,6 +171,7 @@ class FakeRender extends LineServer {
         if (this.hud !== null) {
             Object.assign(s, { cluster: this.cluster, hud: this.hud, hud_state: this.hud ? this.hudState || this.state : 'off',
                 hud_width_pct: this.hudWidth || 0, hud_x: this.hudX || 0, hud_y: this.hudY || 0 });
+            if (this.clusterFit !== undefined) s.cluster_fit = this.clusterFit;
             if (this.hudKeep !== null) s.hud_keep_shown = this.hudKeep;
         }
         /* turnCard null: a tool without the turn card */
@@ -206,6 +207,10 @@ class FakeRender extends LineServer {
         this.log(`control: ${JSON.stringify(msg)}`);
         if (msg.cmd === 'guide' && this.hide !== null && (msg.hide === 0 || msg.hide === 1)) {
             this.hide = msg.hide;
+            this._broadcast(this._status());
+        }
+        if (msg.cmd === 'cluster-fit' && this.clusterFit !== undefined) {
+            this.clusterFit = Number(msg.on);
             this._broadcast(this._status());
         }
         if (msg.cmd === 'cluster' && msg.on !== undefined) {
@@ -382,7 +387,7 @@ class FakePatch extends LineServer {
             return;
         }
         const MAP = { cluster: ['cluster'], hud: ['hud'], 'hud-size': ['hud_width_pct'], 'hud-pos': ['hud_offset_x', 'hud_offset_y'],
-            'hud-keep-shown': ['hud_keep_shown'] };
+            'hud-keep-shown': ['hud_keep_shown'], 'cluster-fit': ['cluster_fit'] };
         if (MAP[msg.cmd]) {
             if (!('profile' in msg) ? this._ownSettings() : this.current === undefined || msg.profile !== this.current ||
                     (msg.own === 1) !== !!(msg.profile && this.own[msg.profile])) {

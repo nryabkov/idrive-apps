@@ -82,6 +82,7 @@ std::string status_line(const FeedStatus &s, const char *turn_card, const char *
            ",\"upload_reason\":" + json_escape(s.upload_reason) +
            ",\"hide_bmw_guidance\":" + (s.guide_hold ? "1" : "0") +
            ",\"guide_disabled\":" + (s.guide_disabled ? "1" : "0") +
+           ",\"cluster_fit\":" + (s.cluster_fit ? "1" : "0") +
            ",\"cluster\":" + (s.cluster ? "1" : "0") +
            ",\"hud\":" + (s.hud ? "1" : "0") + ",\"hud_state\":" + json_escape(s.hud_state) +
            ",\"hud_width_pct\":" + std::to_string(s.hud_width_pct) +
@@ -133,6 +134,8 @@ public:
                 choice_.set_example(m, now_ms());
                 show_maneuver();
             }
+        } else if (cmd == "cluster-fit" && on != msg.end() && (on->second == "0" || on->second == "1")) {
+            feeds_->set_cluster_fit(on->second == "1");
         } else if (cmd == "cluster" && on != msg.end() && (on->second == "0" || on->second == "1")) {
             feeds_->set_cluster(on->second == "1");
         } else if (cmd == "hud" && (on != msg.end() || pct != msg.end() || hx != msg.end() || hy != msg.end() ||
@@ -307,6 +310,7 @@ int serve(Config cfg)
     vc.freeze.blank_ms = (unsigned)cfg.num("blank_ms");
 
     FeedConfig fc;
+    fc.cluster_fit = cfg.num("cluster_fit") == 1;
     fc.socket = cfg.str("render_socket");
     if (const char *why = parse_map_rect(cfg.str("map_rect"), &fc.rect))
         log_warn("map_rect = %s is ignored: %s; the map area instead", cfg.str("map_rect").c_str(), why);

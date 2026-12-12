@@ -116,6 +116,7 @@
     "Waiting for map service": "Odotetaan karttapalvelua",
     "Update the map service to edit the URL": "Päivitä karttapalvelu URL-osoitteen muokkaamiseksi",
     "Map service could not read or save the URL": "URL-osoitteen luku tai tallennus epäonnistui",
-    "Saved URL (delivery unverified): {0}": "Tallennettu URL (toimitusta ei vahvistettu): {0}"
+    "Saved URL (delivery unverified): {0}": "Tallennettu URL (toimitusta ei vahvistettu): {0}",
+    "Fit map between gauges": "Sovita kartta mittarien väliin"
   }
 }

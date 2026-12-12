@@ -116,6 +116,7 @@
     "Waiting for map service": "Venter på karttjenesten",
     "Update the map service to edit the URL": "Oppdater karttjenesten for å endre URL-en",
     "Map service could not read or save the URL": "Kunne ikke lese eller lagre URL-en",
-    "Saved URL (delivery unverified): {0}": "Lagret URL (levering ubekreftet): {0}"
+    "Saved URL (delivery unverified): {0}": "Lagret URL (levering ubekreftet): {0}",
+    "Fit map between gauges": "Tilpass kartet mellom instrumentene"
   }
 }

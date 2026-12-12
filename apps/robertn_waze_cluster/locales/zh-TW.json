@@ -118,6 +118,7 @@
     "Waiting for map service": "正在等待地圖服務",
     "Update the map service to edit the URL": "請更新地圖服務以編輯 URL",
     "Map service could not read or save the URL": "無法讀取或儲存 URL",
-    "Saved URL (delivery unverified): {0}": "已儲存的 URL（尚未確認送達）：{0}"
+    "Saved URL (delivery unverified): {0}": "已儲存的 URL（尚未確認送達）：{0}",
+    "Fit map between gauges": "將地圖縮放至儀表之間"
   }
 }

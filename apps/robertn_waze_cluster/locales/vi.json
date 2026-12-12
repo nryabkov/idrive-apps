@@ -116,6 +116,7 @@
     "Waiting for map service": "Đang chờ dịch vụ bản đồ",
     "Update the map service to edit the URL": "Cập nhật dịch vụ bản đồ để sửa URL",
     "Map service could not read or save the URL": "Không thể đọc hoặc lưu URL",
-    "Saved URL (delivery unverified): {0}": "URL đã lưu (chưa xác nhận gửi): {0}"
+    "Saved URL (delivery unverified): {0}": "URL đã lưu (chưa xác nhận gửi): {0}",
+    "Fit map between gauges": "Thu bản đồ vừa giữa các đồng hồ"
   }
 }

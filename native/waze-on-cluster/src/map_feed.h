@@ -108,6 +108,7 @@ struct FeedConfig {
     std::string socket = "/dev/shm/cluster-render/render.sock";
     std::string target = "map";
     cr::VideoOptions video;   /* w and h are the decoded frame's */
+    bool cluster_fit = false;
     MapRect rect;             /* where in the target; unset: the map area */
     bool guide_hold = true;   /* the layer's guide_hold: BMW's turn box hidden while the map shows */
     /* On the HUD: the map's width in percent of the HUD's (its height follows
@@ -155,6 +156,7 @@ struct FeedStatus {
     bool guide_hold = true;
     bool guide_disabled = false;   /* cluster-render reports the turn box's hold disabled */
     bool disabled = false;         /* cluster-render reports the target disabled */
+    bool cluster_fit = false;
     bool cluster = true;           /* the cluster setting (MapFeeds) */
     bool hud = false;              /* the HUD setting (MapFeeds) */
     std::string hud_state = "off";   /* off, disabled, or the HUD feed's state */
@@ -214,6 +216,7 @@ public:
     const std::string &target() const { return cfg_.target; }
     /* The HUD map's size (FeedConfig::hud_width_pct), applied at once to a
      * map on the HUD. */
+    void set_cluster_fit(bool fit);
     void set_hud_width(unsigned pct);
     /* The HUD map moved (FeedConfig::hud_offset_x/y), at once: the layer
      * only changes place, no new texture. Held inside the HUD: the offset

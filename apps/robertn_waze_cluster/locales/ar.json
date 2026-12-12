@@ -116,6 +116,7 @@
     "Waiting for map service": "بانتظار خدمة الخريطة",
     "Update the map service to edit the URL": "حدّث خدمة الخريطة لتعديل الرابط",
     "Map service could not read or save the URL": "تعذرت قراءة الرابط أو حفظه",
-    "Saved URL (delivery unverified): {0}": "الرابط المحفوظ (لم يتأكد الإرسال): {0}"
+    "Saved URL (delivery unverified): {0}": "الرابط المحفوظ (لم يتأكد الإرسال): {0}",
+    "Fit map between gauges": "احتواء الخريطة بين العدادات"
   }
 }

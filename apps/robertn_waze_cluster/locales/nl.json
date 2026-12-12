@@ -118,6 +118,7 @@
     "Waiting for map service": "Wachten op de kaartservice",
     "Update the map service to edit the URL": "Werk de kaartservice bij om de URL te wijzigen",
     "Map service could not read or save the URL": "De URL kon niet worden gelezen of opgeslagen",
-    "Saved URL (delivery unverified): {0}": "Opgeslagen URL (ontvangst onbevestigd): {0}"
+    "Saved URL (delivery unverified): {0}": "Opgeslagen URL (ontvangst onbevestigd): {0}",
+    "Fit map between gauges": "Kaart tussen de meters inpassen"
   }
 }

@@ -116,6 +116,7 @@
     "Waiting for map service": "Se așteaptă serviciul de hărți",
     "Update the map service to edit the URL": "Actualizați serviciul de hărți pentru a edita URL-ul",
     "Map service could not read or save the URL": "URL-ul nu a putut fi citit sau salvat",
-    "Saved URL (delivery unverified): {0}": "URL salvat (livrare neconfirmată): {0}"
+    "Saved URL (delivery unverified): {0}": "URL salvat (livrare neconfirmată): {0}",
+    "Fit map between gauges": "Încadrează harta între cadrane"
   }
 }

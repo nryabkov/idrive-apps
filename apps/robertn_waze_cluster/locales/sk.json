@@ -116,6 +116,7 @@
     "Waiting for map service": "Čaká sa na mapovú službu",
     "Update the map service to edit the URL": "Ak chcete upraviť URL, aktualizujte mapovú službu",
     "Map service could not read or save the URL": "URL sa nepodarilo prečítať alebo uložiť",
-    "Saved URL (delivery unverified): {0}": "Uložená URL (doručenie nepotvrdené): {0}"
+    "Saved URL (delivery unverified): {0}": "Uložená URL (doručenie nepotvrdené): {0}",
+    "Fit map between gauges": "Prispôsobiť mapu priestoru medzi ukazovateľmi"
   }
 }

@@ -116,6 +116,7 @@
     "Waiting for map service": "Čakanje na storitev zemljevidov",
     "Update the map service to edit the URL": "Za urejanje URL-ja posodobite storitev zemljevidov",
     "Map service could not read or save the URL": "URL-ja ni bilo mogoče prebrati ali shraniti",
-    "Saved URL (delivery unverified): {0}": "Shranjeni URL (dostava ni potrjena): {0}"
+    "Saved URL (delivery unverified): {0}": "Shranjeni URL (dostava ni potrjena): {0}",
+    "Fit map between gauges": "Prilagodi zemljevid prostoru med merilniki"
   }
 }

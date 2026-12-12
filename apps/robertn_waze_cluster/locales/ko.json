@@ -116,6 +116,7 @@
     "Waiting for map service": "지도 서비스 대기 중",
     "Update the map service to edit the URL": "URL을 수정하려면 지도 서비스를 업데이트하세요",
     "Map service could not read or save the URL": "URL을 읽거나 저장할 수 없습니다",
-    "Saved URL (delivery unverified): {0}": "저장된 URL(전달 미확인): {0}"
+    "Saved URL (delivery unverified): {0}": "저장된 URL(전달 미확인): {0}",
+    "Fit map between gauges": "계기 사이에 지도 맞추기"
   }
 }

@@ -116,6 +116,7 @@
     "Waiting for map service": "Oczekiwanie na usługę map",
     "Update the map service to edit the URL": "Zaktualizuj usługę map, aby zmienić adres URL",
     "Map service could not read or save the URL": "Nie udało się odczytać lub zapisać adresu URL",
-    "Saved URL (delivery unverified): {0}": "Zapisany URL (dostarczenie niepotwierdzone): {0}"
+    "Saved URL (delivery unverified): {0}": "Zapisany URL (dostarczenie niepotwierdzone): {0}",
+    "Fit map between gauges": "Dopasuj mapę między wskaźnikami"
   }
 }

@@ -116,6 +116,7 @@
     "Waiting for map service": "Αναμονή για την υπηρεσία χαρτών",
     "Update the map service to edit the URL": "Ενημερώστε την υπηρεσία χαρτών για αλλαγή URL",
     "Map service could not read or save the URL": "Αδυναμία ανάγνωσης ή αποθήκευσης URL",
-    "Saved URL (delivery unverified): {0}": "Αποθηκευμένο URL (μη επιβεβαιωμένη παράδοση): {0}"
+    "Saved URL (delivery unverified): {0}": "Αποθηκευμένο URL (μη επιβεβαιωμένη παράδοση): {0}",
+    "Fit map between gauges": "Προσαρμογή χάρτη ανάμεσα στα όργανα"
   }
 }

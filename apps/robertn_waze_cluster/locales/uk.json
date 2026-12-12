@@ -116,6 +116,7 @@
     "Waiting for map service": "Очікування служби карт",
     "Update the map service to edit the URL": "Оновіть службу карт, щоб редагувати URL",
     "Map service could not read or save the URL": "Не вдалося прочитати або зберегти URL",
-    "Saved URL (delivery unverified): {0}": "Збережений URL (доставку не підтверджено): {0}"
+    "Saved URL (delivery unverified): {0}": "Збережений URL (доставку не підтверджено): {0}",
+    "Fit map between gauges": "Вмістити карту між шкалами"
   }
 }

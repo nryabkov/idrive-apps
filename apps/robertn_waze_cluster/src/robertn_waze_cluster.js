@@ -239,7 +239,7 @@ class WazeClusterApp extends OnlineApp {
             .concat(Object.values(HUD_MOVE_NAMES), [HUD_CENTRE_NAME, CAPTURE_NAME, CAPTURE_STATUS,
                 LOGS_NAME, LOGS_SAVE, LOGS_STATUS, LOGS_QR, LOGS_URL], LOGS_ROW_NAMES);
         SCENE_KEYS.forEach((key, index) => names.push('wocScene' + index));
-        names.push('wocSceneStatus');
+        names.push('wocSceneStatus', 'wocClusterFit');
         names.forEach((name) => { this._components[name] = rhmi.getByName(name); });
         const missing = names.filter((name) => !this._components[name]);
         if (missing.length) {
@@ -257,6 +257,7 @@ class WazeClusterApp extends OnlineApp {
                 this._render();
             });
         });
+        this._bind('wocClusterFit', () => this._control.toggleClusterFit());
         this._bind(ENABLE_NAME, () => this._control.enableMap());
         this._bind(DISABLE_NAME, () => this._control.disableMap());
         this._bind(AA_ENABLE_NAME, () => this._control.enableAa());
@@ -590,6 +591,9 @@ class WazeClusterApp extends OnlineApp {
             [HUD_MOVE_NAMES.left, t('Move left')], [HUD_MOVE_NAMES.right, t('Move right')], [HUD_MOVE_NAMES.up, t('Move up')],
             [HUD_MOVE_NAMES.down, t('Move down')], [HUD_CENTRE_NAME, t('Centre')],
             [RESTART_NAME, t('Restart head unit')]].forEach(([name, text]) => this._write(name, text));
+        this._write('wocClusterFit', t('Fit map between gauges'));
+        this._setEnabled('wocClusterFit', c.canChooseShownOn() && c.clusterFit() !== null);
+        this._setSelected('wocClusterFit', c.clusterFit() === true);
         const sceneLabels = [t('Request speed limit'), t('Request compass'), t('Request ETA'), t('Request top-aligned manoeuvres')];
         const scene = c.connectedPatch() && c.patchStatus && c.patchStatus.scene;
         SCENE_KEYS.forEach((key, index) => {

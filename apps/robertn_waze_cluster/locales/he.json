@@ -116,6 +116,7 @@
     "Waiting for map service": "ממתין לשירות המפות",
     "Update the map service to edit the URL": "יש לעדכן את שירות המפות כדי לערוך את הכתובת",
     "Map service could not read or save the URL": "קריאת הכתובת או שמירתה נכשלה",
-    "Saved URL (delivery unverified): {0}": "כתובת שמורה (המסירה לא אומתה): {0}"
+    "Saved URL (delivery unverified): {0}": "כתובת שמורה (המסירה לא אומתה): {0}",
+    "Fit map between gauges": "התאמת המפה בין המחוונים"
   }
 }

@@ -92,6 +92,13 @@ void MapFeeds::set_picture_coming(bool coming)
             f->set_picture_coming(coming);
 }
 
+void MapFeeds::set_cluster_fit(bool fit)
+{
+    base_.cluster_fit = fit;
+    if (cluster_)
+        cluster_->set_cluster_fit(fit);
+}
+
 void MapFeeds::set_hud_width(unsigned pct)
 {
     if (pct > kHudMaxPct)
@@ -284,6 +291,7 @@ FeedStatus MapFeeds::status(const std::string &decode, const std::string &stream
         s.page = decode;
         s.guide_hold = base_.guide_hold;
     }
+    s.cluster_fit = base_.cluster_fit;
     s.cluster = cluster_on_;
     s.hud = hud_on_;
     if (!hud_) {

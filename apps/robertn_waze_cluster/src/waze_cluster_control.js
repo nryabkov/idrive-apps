@@ -361,12 +361,15 @@ function renderCommands(s) {
     if (s.hud_keep_shown === 0 || s.hud_keep_shown === 1) {
         hud.hud_keep_shown = on(s.hud_keep_shown);
     }
-    return shows.map((d) => ({ cmd: d, on: on(s[d]) })).concat([hud]);
+    const commands = shows.map((d) => ({ cmd: d, on: on(s[d]) })).concat([hud]);
+    if (s.cluster_fit === 0 || s.cluster_fit === 1) commands.push({ cmd: 'cluster-fit', on: on(s.cluster_fit) });
+    return commands;
 }
 
 /* Whether the render's status shows map settings as patchd keeps them. */
 function renderShows(rs, s) {
-    return rs.cluster === s.cluster && rs.hud === s.hud && rs.hud_width_pct === s.hud_width_pct &&
+    return (s.cluster_fit === undefined || rs.cluster_fit === undefined || rs.cluster_fit === s.cluster_fit) &&
+        rs.cluster === s.cluster && rs.hud === s.hud && rs.hud_width_pct === s.hud_width_pct &&
         rs.hud_x === s.hud_offset_x && rs.hud_y === s.hud_offset_y &&
         (!(s.hud_keep_shown === 0 || s.hud_keep_shown === 1) || rs.hud_keep_shown === undefined || rs.hud_keep_shown === s.hud_keep_shown);
 }
@@ -767,6 +770,17 @@ class WazeClusterControl extends EventEmitter {
     /* ---- the HUD map over BMW's pop-ups ---- */
     /* True while the HUD map stays shown over them, false while it gives way;
      * null while the render has not said. */
+    clusterFit() {
+        const value = this.renderStatus && this.renderStatus.cluster_fit;
+        return value === 0 || value === 1 ? value === 1 : null;
+    }
+
+    toggleClusterFit() {
+        if (!this.canChooseShownOn() || this.clusterFit() === null) return;
+        const on = this.clusterFit() ? 0 : 1;
+        this._write([[{ cmd: 'cluster-fit', on: String(on) }, { cmd: 'cluster-fit', on }]]);
+    }
+
     hudKeepShown() {
         if (this._loading()) {
             return null;
@@ -1371,7 +1385,7 @@ class WazeClusterControl extends EventEmitter {
             this._noteCardAsked(msg);
             this._wake();
             this.emit('change');
-        } else if (/^(cluster|hud|hud-size|hud-pos|hud-keep-shown)-reply$/.test(msg.ev)) {
+        } else if (/^(cluster|cluster-fit|hud|hud-size|hud-pos|hud-keep-shown)-reply$/.test(msg.ev)) {
             if (!msg.ok) {
                 this._log.info(`patchd did not save the setting: ${msg.reason || 'refused'}`);
             }

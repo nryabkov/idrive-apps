@@ -116,6 +116,7 @@
     "Waiting for map service": "地図サービスを待機中",
     "Update the map service to edit the URL": "URL を編集するには地図サービスを更新してください",
     "Map service could not read or save the URL": "URL の読み込みまたは保存に失敗しました",
-    "Saved URL (delivery unverified): {0}": "保存済み URL（送信未確認）: {0}"
+    "Saved URL (delivery unverified): {0}": "保存済み URL（送信未確認）: {0}",
+    "Fit map between gauges": "メーターの間に地図を収める"
   }
 }

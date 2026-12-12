@@ -11,6 +11,12 @@ Android Auto. The app's **Status** for each tells you.
 
 ![The map on the cluster](../../docs/hud/cluster-map.jpg)
 
+**Fit map between gauges** in General immediately fits the whole map into a
+centered rectangle three quarters of its usual width and height. On an
+1088×480 map slot this is 816×360. Untick to restore the normal rectangle.
+The choice follows the existing shared/driver map settings. The HUD size and
+the map stream from the phone are separate. Requires waze-on-cluster 0.16.3.
+
 ## Install
 
 1. In the [mgu Store](https://github.com/robertnisipeanu/mgu-store), install

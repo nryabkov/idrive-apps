@@ -116,6 +116,7 @@
     "Waiting for map service": "Menunggu layanan peta",
     "Update the map service to edit the URL": "Perbarui layanan peta untuk mengubah URL",
     "Map service could not read or save the URL": "URL tidak dapat dibaca atau disimpan",
-    "Saved URL (delivery unverified): {0}": "URL tersimpan (pengiriman belum dikonfirmasi): {0}"
+    "Saved URL (delivery unverified): {0}": "URL tersimpan (pengiriman belum dikonfirmasi): {0}",
+    "Fit map between gauges": "Paskan peta di antara indikator"
   }
 }
