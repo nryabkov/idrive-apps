@@ -14,16 +14,16 @@ const float kPi = 3.14159265f;
 
 struct Canvas {
     std::vector<uint8_t> *px;
-    unsigned h;   /* rows: kTurnCardH, or kTurnCardCompactH */
+    unsigned w, h;   /* columns and rows: kTurnCardH, or kTurnCardCompactH */
 
     /* colour over what is there, at coverage a (0-1). */
     void blend(int x, int y, uint8_t r, uint8_t g, uint8_t b, float a)
     {
-        if (x < 0 || y < 0 || x >= (int)kTurnCardW || y >= (int)h || a <= 0)
+        if (x < 0 || y < 0 || x >= (int)w || y >= (int)h || a <= 0)
             return;
         if (a > 1)
             a = 1;
-        uint8_t *p = &(*px)[((size_t)y * kTurnCardW + x) * 4];
+        uint8_t *p = &(*px)[((size_t)y * w + x) * 4];
         const float da = p[3] / 255.0f, oa = a + da * (1 - a);
         const uint8_t c[3] = {r, g, b};
         for (int i = 0; i < 3; i++)
@@ -343,6 +343,56 @@ void draw_line(Canvas *c, const std::vector<CardRun> &runs, int x, int y, uint8_
     }
 }
 
+/* A confirmed road limit, independently of the turn and the trip.
+ * Scale the embedded bold digits together to keep three digits inside
+ * the ring even on the compact card. No new fonts or bitmap assets. */
+void draw_limit(Canvas *c, unsigned kmh, bool compact)
+{
+    const int diameter = compact ? 32 : 46;
+    const int x0 = (int)c->w - diameter - (compact ? 5 : 6);
+    const int y0 = ((int)c->h - diameter) / 2;
+    const float r = diameter * 0.5f, inner = r - (compact ? 3.0f : 4.0f);
+    const auto runs = card_line(card_font_distance(), std::to_string(kmh), 100, nullptr);
+    int xmin = 100, xmax = 0, ymin = 100, ymax = -100;
+    for (const auto &run : runs) {
+        const auto &g = *run.g;
+        const int x = (run.x16 + 8) / 16 + g.x;
+        if (x < xmin) xmin = x;
+        if (x + g.w > xmax) xmax = x + g.w;
+        if (g.y < ymin) ymin = g.y;
+        if (g.y + g.h > ymax) ymax = g.y + g.h;
+    }
+    if (xmax <= xmin || ymax <= ymin)
+        return;
+    const float sx = (xmax - xmin) / (inner * 1.68f);
+    const float sy = (ymax - ymin) / (inner * 1.02f);
+    const float scale = sx > sy ? sx : sy;
+    for (int y = 0; y < diameter; ++y) {
+        for (int x = 0; x < diameter; ++x) {
+            const float dx = x + 0.5f - r, dy = y + 0.5f - r;
+            const float d = std::sqrt(dx * dx + dy * dy);
+            c->blend(x0 + x, y0 + y, 237, 43, 54, edge(r - d));
+            if (d > inner + 0.5f)
+                continue;
+            c->blend(x0 + x, y0 + y, 255, 255, 255, edge(inner - d));
+            int a = 0;
+            for (int v = -1; v <= 1; v += 2) {
+                for (int u = -1; u <= 1; u += 2) {
+                    const int px = (int)std::floor((dx + u * 0.25f) * scale + (xmax + xmin) * 0.5f);
+                    const int py = (int)std::floor((dy + v * 0.25f) * scale + (ymax + ymin) * 0.5f);
+                    for (const auto &run : runs) {
+                        const auto &g = *run.g;
+                        const int gx = px - (run.x16 + 8) / 16 - g.x, gy = py - g.y;
+                        if (gx >= 0 && gx < g.w && gy >= 0 && gy < g.h)
+                            a += card_glyph_px(*run.f, g, gx, gy);
+                    }
+                }
+            }
+            c->blend(x0 + x, y0 + y, 16, 20, 28, a / 1020.0f);
+        }
+    }
+}
+
 }  // namespace
 
 bool maneuver_kind(const std::string &name, Maneuver::Kind *out)
@@ -380,16 +430,17 @@ bool maneuver_kind(const std::string &name, Maneuver::Kind *out)
 void render_turn_card(const Maneuver &m, std::vector<uint8_t> *rgba, bool compact)
 {
     const unsigned h = compact ? kTurnCardCompactH : kTurnCardH;
-    rgba->assign((size_t)kTurnCardW * h * 4, 0);
+    const unsigned w = turn_card_width(m);
+    rgba->assign((size_t)w * h * 4, 0);
     if (m.kind == Maneuver::None)
         return;
-    Canvas c{rgba, h};
+    Canvas c{rgba, w, h};
     /* the plate: dark, a little see-through, its corners rounded */
     const float rad = compact ? 10 : 12;
     for (int y = 0; y < (int)h; y++)
-        for (int x = 0; x < (int)kTurnCardW; x++) {
+        for (int x = 0; x < (int)w; x++) {
             const float fx = x + 0.5f, fy = y + 0.5f;
-            const float cx = fx < rad ? rad : fx > kTurnCardW - rad ? kTurnCardW - rad : fx;
+            const float cx = fx < rad ? rad : fx > w - rad ? w - rad : fx;
             const float cy = fy < rad ? rad : fy > h - rad ? h - rad : fy;
             const float d = std::sqrt((fx - cx) * (fx - cx) + (fy - cy) * (fy - cy));
             c.blend(x, y, 16, 20, 28, edge(rad - d) * 0.88f);
@@ -398,11 +449,19 @@ void render_turn_card(const Maneuver &m, std::vector<uint8_t> *rgba, bool compac
     /* The arrival time's segment at the right end, after a thin divider:
      * the time in the distance's bold, the time left in grey (on the
      * second line; on the compact card after the time, where it fits). The
-     * text left of the divider ends before it. No arrival time: no segment. */
-    const int text_end = (int)kTurnCardW - 12, gap = 10;
+     * destination distance belongs with ETA, never beside the turn arrow.
+     * Without a reliable clock keep just the known distance. */
+    if (has_limit(m))
+        draw_limit(&c, m.limit_kmh, compact);
+    const int text_end = (int)w - (has_limit(m) ? (compact ? 44 : 60) : 12), gap = 10;
     int arrival_w = 0, left_w = 0;
-    const std::vector<CardRun> arrival = card_line(df, m.arrival, 100, &arrival_w);
-    std::vector<CardRun> left = arrival.empty() ? std::vector<CardRun>() : card_line(rf, m.remaining, 100, &left_w);
+    const bool distance_only = m.arrival.empty() && !m.trip_distance.empty();
+    const auto arrival = card_line(df, distance_only ? m.trip_distance : m.arrival, distance_only ? 190 : 100, &arrival_w);
+    std::string detail = m.remaining;
+    if (!m.trip_distance.empty() && !distance_only)
+        detail = m.trip_distance + (detail.empty() ? "" : " · " + detail);
+    auto left = arrival.empty() || distance_only ? std::vector<CardRun>() :
+        card_line(rf, detail, m.trip_distance.empty() ? 100 : 240, &left_w);
     auto divider = [&](int x, int y0, int y1) {
         for (int y = y0; y < y1; y++)
             c.blend(x, y, 96, 102, 112, 1);
@@ -419,8 +478,14 @@ void render_turn_card(const Maneuver &m, std::vector<uint8_t> *rgba, bool compac
          * or the whole of a shorter one) still fit */
         int seg_x = text_end - arrival_w - (left.empty() ? 0 : 8 + left_w);
         if (!left.empty() && tx + dw + gap + (rw < 60 ? rw : 60) > seg_x - 2 * gap) {
-            left.clear();
-            seg_x = text_end - arrival_w;
+            /* Keep the trip distance in preference to minutes on a busy
+             * one-line card. Never trim a number to a different value. */
+            left = card_line(rf, m.trip_distance, 190, &left_w);
+            seg_x = text_end - arrival_w - (left.empty() ? 0 : 8 + left_w);
+            if (tx + dw + gap + (rw < 30 ? rw : 30) > seg_x - 2 * gap) {
+                left.clear();
+                seg_x = text_end - arrival_w;
+            }
         }
         const int room_end = arrival.empty() ? text_end : seg_x - 2 * gap;
         const std::vector<CardRun> dist = card_line(df, m.distance, room_end - tx, &dw);

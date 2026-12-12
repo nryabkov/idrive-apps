@@ -59,7 +59,7 @@ VERSION := $(shell sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' component.json)
 # The capture, decode and map feed (own files), the kit's atlas, packing and
 # geometry, and the shared renderer's client.
 WOC_SRC = src/main.cpp src/refused.cpp src/video_producer.cpp src/freeze_watch.cpp src/alt_screen.cpp src/map_feed.cpp src/map_feeds.cpp src/atlas_scale.cpp src/control.cpp src/h264_source.cpp \
-          src/guide_setting.cpp src/turn_card.cpp src/card_font.cpp src/card_font_data.cpp src/card_pack.cpp src/turn_card_setting.cpp \
+          src/guide_setting.cpp src/card_limit.cpp src/turn_card.cpp src/card_font.cpp src/card_font_data.cpp src/card_pack.cpp src/turn_card_setting.cpp \
           src/route_box.cpp src/guidance_hook.cpp src/guidance_link.cpp \
           src/keys.cpp src/map_state.cpp src/opt_in.cpp \
           src/udp_source.cpp src/avb_source.cpp src/framing_probe.cpp src/rtp_h264.cpp src/sps_info.cpp \
@@ -82,7 +82,7 @@ CPP_TESTS = $(BUILD)/host/nal_reader_test $(BUILD)/host/rtp_h264_test $(BUILD)/h
 		$(BUILD)/host/picture_pace_test $(BUILD)/host/aa_relays_test $(BUILD)/host/keys_test
 # The control socket (accept4) and the producer (pipe2) are Linux's: built and run on Linux only
 # (make test-x86).
-LINUX_TESTS = $(if $(filter Linux,$(shell uname -s)),$(BUILD)/host/refused_test $(BUILD)/host/video_producer_test)
+LINUX_TESTS = $(if $(filter Linux,$(shell uname -s)),$(BUILD)/host/refused_test $(BUILD)/host/video_producer_test $(BUILD)/host/card_limit_test)
 CPP_TESTS += $(LINUX_TESTS)
 
 all: test
@@ -298,6 +298,10 @@ $(BUILD)/host/guidance_hook_test: test/guidance_hook_test.cpp test/event_payload
 $(BUILD)/host/cluster_nav_view_test: test/cluster_nav_view_test.cpp src/cluster_nav_view.h
 	mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ test/cluster_nav_view_test.cpp
+
+$(BUILD)/host/card_limit_test: test/card_limit_test.cpp src/card_limit.cpp src/card_limit.h
+	mkdir -p $(@D)
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ test/card_limit_test.cpp src/card_limit.cpp
 
 $(BUILD)/host/arrival_test: test/arrival_test.cpp src/arrival.h
 	mkdir -p $(@D)

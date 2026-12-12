@@ -18,7 +18,7 @@
  *   17 u8  date.invalid     18 u16 year           20 u8 month   21 u8 day
  *   22 u8  time.invalid     23 u8  hour           24 u8 minute  25 u8 seconds
  *
- * then the distance and more, which the card does not need. hour:minute
+ * then formattedDistance and more. hour:minute
  * is local wall time as the phone gave it: timeOffset.valid is always 0 and
  * the offsets are never applied. travelTime is the time left in seconds.
  * Without a route: ffffffff 00000000 ffffffff 00 0000 0000 01 0000 00 00 01
@@ -89,6 +89,49 @@ inline std::string time_left(const uint8_t *p, size_t n)
     else
         std::snprintf(out, sizeof out, "%u h %02u", minutes / 60, minutes % 60);
     return out;
+}
+
+/* DestinationInfo.formattedDistance starts at the end of the fixed
+ * part. CommonAPI encodes distance as a u32 byte count, UTF-8 BOM, value
+ * and NUL, then the u32 unit as in the route box. Do not look for other
+ * strings: the following fields include the destination's position.
+ * Accept only unambiguous metric display values, never guess from an
+ * unknown unit or from time and average speed. */
+inline std::string destination_distance(const uint8_t *p, size_t n)
+{
+    if (!p || n < kArrivalFixedBytes + 4)
+        return "";
+    const auto be32 = [](const uint8_t *b) {
+        return (uint32_t)b[0] << 24 | (uint32_t)b[1] << 16 | (uint32_t)b[2] << 8 | (uint32_t)b[3];
+    };
+    const uint32_t len = be32(p + kArrivalFixedBytes);
+    /* One through eight characters, plus BOM and trailing NUL. */
+    if (len < 5 || len > 12 || n < kArrivalFixedBytes + 4 + len + 4)
+        return "";
+    const uint8_t *s = p + kArrivalFixedBytes + 4;
+    if (s[0] != 0xef || s[1] != 0xbb || s[2] != 0xbf || s[len - 1] != 0)
+        return "";
+    const uint32_t unit = be32(s + len);
+    if (unit != 1 && unit != 4)
+        return "";
+    const std::string value(reinterpret_cast<const char *>(s + 3), len - 4);
+    size_t decimal = std::string::npos;
+    bool positive = false;
+    for (size_t i = 0; i < value.size(); ++i) {
+        const char c = value[i];
+        if (c >= '0' && c <= '9') {
+            positive |= c != '0';
+        } else if ((c == '.' || c == ',') && unit == 1 && decimal == std::string::npos && i > 0) {
+            decimal = i;
+        } else {
+            return "";
+        }
+    }
+    const size_t digits = decimal == std::string::npos ? value.size() : decimal;
+    if (!positive || digits > 5 || (digits > 1 && value[0] == '0') ||
+        (decimal != std::string::npos && (decimal + 1 == value.size() || value.size() - decimal > 3)))
+        return "";
+    return value + (unit == 1 ? " km" : " m");
 }
 
 /* The car's local time of day, as the cluster shows it: KombiIF (SOME/IP
@@ -211,8 +254,15 @@ public:
      * changed. */
     bool set(const uint8_t *p, size_t n, int local_now)
     {
-        payload_.assign(p, p + (n < kArrivalFixedBytes ? n : kArrivalFixedBytes));
-        return check(local_now);
+        payload_.clear();
+        if (p && n)
+            payload_.assign(p, p + (n < kArrivalFixedBytes ? n : kArrivalFixedBytes));
+        /* Keep only the formatted metric value, not the rest of the payload.
+         * Like travelTime this is route data, independent of any clock skew. */
+        const std::string distance = time_left(p, n).empty() ? std::string() : destination_distance(p, n);
+        const bool changed = distance != distance_;
+        distance_ = distance;
+        return check(local_now) || changed;
     }
     /* A sample of the car's clock: the last payload checked if it came
      * while the clock was not known, against local_now, the car's time of
@@ -240,11 +290,13 @@ public:
         payload_.clear();
         time_.clear();
         left_.clear();
+        distance_.clear();
         check_ = ArrivalCheck::None;
         diff_s_ = 0;
     }
     const std::string &time() const { return time_; }
     const std::string &left() const { return left_; }
+    const std::string &distance() const { return distance_; }
     /* The last check and the difference it found (check_arrival). */
     ArrivalCheck last_check() const { return check_; }
     int diff_s() const { return diff_s_; }
@@ -262,7 +314,7 @@ private:
     }
 
     std::vector<uint8_t> payload_;   /* the last payload's fixed part */
-    std::string time_, left_;
+    std::string time_, left_, distance_;
     ArrivalCheck check_ = ArrivalCheck::None;
     int diff_s_ = 0;
 };

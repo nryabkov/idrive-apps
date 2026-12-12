@@ -62,6 +62,16 @@ std::vector<uint8_t> travel(std::vector<uint8_t> p, uint32_t s)
 
 std::string left(const std::vector<uint8_t> &p) { return time_left(p.data(), p.size()); }
 
+/* A CommonAPI FormattedDistance before the remaining destination fields. */
+std::vector<uint8_t> destination(const std::string &text, uint8_t unit)
+{
+    auto p = payload(14, 5);
+    p.insert(p.end(), {0, 0, 0, (uint8_t)(text.size() + 4), 0xef, 0xbb, 0xbf});
+    p.insert(p.end(), text.begin(), text.end());
+    p.insert(p.end(), {0, 0, 0, 0, unit});
+    return p;
+}
+
 /* the car's time of day that agrees with payload(14, 5, 30): 14:05:30 less 1260 s */
 const int NOW = 13 * 3600 + 44 * 60 + 30;
 
@@ -247,6 +257,57 @@ int main()
         std::vector<uint8_t> bad = payload(14, 5, 0, 1);
         b.set(p.data(), p.size(), NOW);
         ok("shown: an invalid time drops both", b.set(bad.data(), bad.size(), NOW) && b.time().empty() && b.left().empty());
+    }
+
+    {
+        const auto read = [](const std::vector<uint8_t> &p) {
+            return destination_distance(p.data(), p.size());
+        };
+        auto p = destination("8,4", 1);
+        bool short_ok = true;
+        for (size_t i = 0; i < p.size(); ++i)
+            short_ok &= destination_distance(p.data(), i).empty();
+        ok("destination: every short prefix and null refuse distance", short_ok && destination_distance(nullptr, 200).empty());
+        ok("destination: km, dot/comma and metres", read(p) == "8,4 km" && read(destination("12.5", 1)) == "12.5 km" &&
+           read(destination("420", 4)) == "420 m");
+        ok("destination: no guessing units", read(destination("40", 0)).empty() && read(destination("8", 2)).empty() &&
+           read(destination("7", 255)).empty());
+        bool rejected = true;
+        for (const char *v : {"", " ", "0", "0,0", "02", "-1", "3e3", "12 3", "3..0", ".4", "4.", "12,345", "123456", "5 km"})
+            rejected &= read(destination(v, 1)).empty();
+        ok("destination: invalid values, misleading units and ambiguity", rejected && read(destination("1,2", 4)).empty() &&
+           read(destination(std::string("4\0a", 3), 1)).empty());
+        auto bad = p;
+        bad[26] = 0xff;
+        ok("destination: bogus length", read(bad).empty());
+        bad = p;
+        bad[30] ^= 1;
+        bad.insert(bad.end(), p.begin() + 26, p.end());
+        ok("destination: never scan a later field for a matching string", read(bad).empty());
+        bad = p;
+        bad[bad.size() - 5] = 1;
+        ok("destination: terminator required", read(bad).empty());
+        p.insert(p.end(), {1, 2, 3, 4, 5, 6, 7, 8});
+        ArrivalShown a;
+        ok("destination: valid independent of the wall clock", a.set(p.data(), p.size(), -1) &&
+           a.distance() == "8,4 km" && a.time().empty());
+        ok("destination: time arrives later", a.clock(NOW) && a.distance() == "8,4 km" && a.time() == "14:05");
+        ok("destination: no redraw for identical payload", !a.set(p.data(), p.size(), NOW));
+        const auto less = destination("7.5", 1);
+        ok("destination: distance alone redraws", a.set(less.data(), less.size(), NOW) && a.distance() == "7.5 km");
+        ok("destination: bad new distance clears only the distance", a.set(bad.data(), bad.size(), NOW) &&
+           a.distance().empty() && a.time() == "14:05" && a.left() == "21 min");
+        a.set(p.data(), p.size(), NOW);
+        a.guiding(1, 0);
+        ok("destination: stop clears", a.distance().empty());
+        a.set(p.data(), p.size(), NOW);
+        a.provider(1, 2);
+        ok("destination: provider change clears", a.distance().empty());
+        auto stopped = travel(p, 0xffffffffu);
+        a.set(stopped.data(), stopped.size(), NOW);
+        ok("destination: no route sentinel", a.distance().empty());
+        a.set(p.data(), p.size(), NOW);
+        ok("destination: null drops the previous value", a.set(nullptr, 0, NOW) && a.distance().empty());
     }
 
     std::printf("%s\n", failures ? "FAILED" : "all ok");

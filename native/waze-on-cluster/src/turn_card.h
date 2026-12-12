@@ -4,7 +4,7 @@
  * (MapFeed::set_card), below the phone's own UI or over the top of it, as
  * turn_card_setting.h says.
  *
- * The card is kTurnCardW x kTurnCardH, straight alpha: a dark rounded plate,
+ * The card is turn_card_width(m) x kTurnCardH, straight alpha: a dark plate,
  * the arrow in its left square, the distance on the first line and the road
  * on the second. With an arrival time, a segment of its own at the right,
  * after a thin grey divider: the time in the distance's bold over the time
@@ -70,10 +70,14 @@ struct Maneuver {
     std::string arrival;    /* the arrival time at the destination, "HH:MM"; "" none */
     std::string remaining;  /* the time left to it, "12 min", "1 h 05"; only with arrival */
 
+    std::string trip_distance; /* formatted distance to the final destination, separate from the turn */
+    unsigned limit_kmh = 0;    /* a current observed road sign only, 0 when unknown */
+
     bool operator==(const Maneuver &o) const
     {
         return kind == o.kind && exit_deg == o.exit_deg && distance == o.distance && road == o.road &&
-               arrival == o.arrival && remaining == o.remaining;
+               arrival == o.arrival && remaining == o.remaining && trip_distance == o.trip_distance &&
+               limit_kmh == o.limit_kmh;
     }
     bool operator!=(const Maneuver &o) const { return !(*this == o); }
 };
@@ -85,8 +89,21 @@ struct Maneuver {
  * false for another name. */
 bool maneuver_kind(const std::string &name, Maneuver::Kind *out);
 
-/* The card for m as kTurnCardW * kTurnCardH * 4 bytes of RGBA; compact,
- * kTurnCardW * kTurnCardCompactH, all on one line. */
+/* Keep the original frame without trip details. Extra width stays inside
+ * x 306..782, centred at 544, at the same height and clear of the street
+ * label. A changing number alone never resizes the layer. */
+inline bool has_limit(const Maneuver &m) { return m.limit_kmh >= 5 && m.limit_kmh <= 200; }
+inline unsigned turn_card_width(const Maneuver &m)
+{
+    return !m.trip_distance.empty() || has_limit(m) ? 448u : kTurnCardW;
+}
+inline int turn_card_x(const Maneuver &m)
+{
+    return kTurnCardX - (int)(turn_card_width(m) - kTurnCardW) / 2;
+}
+
+/* Straight RGBA, turn_card_width(m) columns and kTurnCardH rows, or
+ * kTurnCardCompactH rows in compact mode. */
 void render_turn_card(const Maneuver &m, std::vector<uint8_t> *rgba, bool compact = false);
 
 }  // namespace woc

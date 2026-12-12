@@ -58,10 +58,8 @@ const char *const kHookUsers[] = {"cia_13002", "cia_13006"};
 const size_t kHookDatagram = 60 * 1024 + 16;
 /* Datagrams taken at most each pass */
 const int kHookBurst = 64;
-/* finalDestinationInfo in the log: its length and its fixed part, the
- * bytes the card reads (arrival.h), never what follows (the destination's
- * position and more); a change of that part at most once a minute, or
- * once every 10 s when what the card shows of it changes */
+/* Periodic availability report, sooner if its state changes. Neither
+ * the destination coordinates nor the raw message belong in this log. */
 const std::chrono::seconds kDestinationLogEvery(60), kDestinationLogMin(10);
 /* Route box event kinds and units not known yet, each logged once: at most
  * this many of each */
@@ -503,28 +501,28 @@ void GuidanceLink::on_destination(const std::shared_ptr<vsomeip::message> &msg)
         return;
     const vsomeip::byte_t *d = pl->get_data();
     const size_t n = pl->get_length();
-    const size_t fixed = n < kArrivalFixedBytes ? n : kArrivalFixedBytes;
-    const std::string bytes(reinterpret_cast<const char *>(d), fixed);
     const auto now = std::chrono::steady_clock::now();
     bool log_it, changed;
-    std::string arrival;
+    bool arrival = false, metric = false;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         arrival_ms_ = steady_ms();
         changed = arrival_.set(d, n, clock_.now(arrival_ms_));
         note_check();
-        arrival = arrival_.time();
+        arrival = !arrival_.time().empty();
+        metric = !arrival_.distance().empty();
+        const int flags = (arrival ? 1 : 0) | (metric ? 2 : 0);
         const auto since = now - destination_logged_at_;
-        log_it = bytes != logged_destination_ &&
-                 (logged_destination_.empty() || since >= kDestinationLogEvery || (changed && since >= kDestinationLogMin));
+        log_it = logged_destination_ < 0 || since >= kDestinationLogEvery ||
+                 (flags != logged_destination_ && since >= kDestinationLogMin);
         if (log_it) {
-            logged_destination_ = bytes;
+            logged_destination_ = flags;
             destination_logged_at_ = now;
         }
     }
     if (log_it)
-        log_info("guidance: finalDestinationInfo, %zu bytes, the first %zu: %s (arrival %s)", n, fixed, hex(d, fixed).c_str(),
-                 arrival.empty() ? "none" : arrival.c_str());
+        log_info("guidance: finalDestinationInfo, %zu bytes, arrival=%s metric_distance=%s", n,
+                 arrival ? "present" : "none", metric ? "present" : "unavailable");
     if (changed)
         wake();
 }
@@ -609,6 +607,8 @@ bool GuidanceLink::take(Maneuver *m)
         if (shown.kind != Maneuver::None && card_.guiding() != 0) {
             shown.arrival = arrival_.time();
             shown.remaining = arrival_.left();
+            if (card_.guiding() == 1)
+                shown.trip_distance = arrival_.distance();
         }
         if (shown != published_) {
             published_ = shown;

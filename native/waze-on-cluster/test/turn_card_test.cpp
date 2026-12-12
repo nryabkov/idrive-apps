@@ -542,6 +542,65 @@ int main()
         clear = clear && b == 0;
     ok("compact: no manoeuvre, no card", clear);
 
+    /* Rich cards keep the same vertical clearance. Check actual RGBA,
+     * including the disappearance of a sign without dropping the turn. */
+    for (bool compact : {false, true}) {
+        Maneuver trip;
+        trip.kind = Maneuver::SlightLeft;
+        trip.distance = "310 m";
+        trip.road = u8"Примерный проспект";
+        trip.arrival = "12:39";
+        trip.remaining = "15 min";
+        Maneuver original = trip;
+        trip.trip_distance = "8,4 km";
+        const unsigned width = turn_card_width(trip);
+        const unsigned height = compact ? kTurnCardCompactH : kTurnCardH;
+        ok("trip: centered inside the uncovered area", trip != original && turn_card_x(trip) >= 306 &&
+           turn_card_x(trip) + width <= 782 && 2 * turn_card_x(trip) + width == 1088);
+        std::vector<uint8_t> plain, changed, sign, cleared;
+        render_turn_card(trip, &plain, compact);
+        auto red = [](const std::vector<uint8_t> &px) {
+            unsigned count = 0;
+            for (size_t i = 0; i + 3 < px.size(); i += 4)
+                if (px[i] > 170 && px[i + 1] < 100 && px[i + 2] < 100)
+                    ++count;
+            return count;
+        };
+        ok("trip: dimensions and no guessed sign", plain.size() == (size_t)width * height * 4 && !red(plain));
+        Maneuver updated = trip;
+        updated.trip_distance = "7,3 km";
+        render_turn_card(updated, &changed, compact);
+        bool stable = true;
+        for (unsigned y = 0; y < height; ++y)
+            stable &= std::memcmp(&plain[y * width * 4], &changed[y * width * 4], 130 * 4) == 0;
+        ok("trip: distance-only change redraws preserving the turn", updated != trip && changed != plain && stable);
+        updated = trip;
+        updated.limit_kmh = 60;
+        render_turn_card(updated, &sign, compact);
+        ok("trip: fresh limit renders a red circle", updated != trip && red(sign) > 100 && sign.size() == plain.size());
+        updated.limit_kmh = 110;
+        render_turn_card(updated, &changed, compact);
+        ok("trip: three digits change inside the ring", red(changed) > 100 && changed != sign);
+        updated.limit_kmh = 0;
+        render_turn_card(updated, &cleared, compact);
+        ok("trip: losing sign restores the full turn card", cleared == plain);
+        updated.limit_kmh = 255;
+        render_turn_card(updated, &cleared, compact);
+        ok("trip: invalid limit has no ring", cleared == plain);
+        updated = trip;
+        updated.arrival.clear();
+        render_turn_card(updated, &plain, compact);
+        updated.trip_distance = "7,3 km";
+        render_turn_card(updated, &changed, compact);
+        ok("trip: distance still visible without a clock", changed != plain);
+        updated.kind = Maneuver::None;
+        updated.limit_kmh = 60;
+        render_turn_card(updated, &cleared, compact);
+        bool transparent = true;
+        for (auto v : cleared) transparent &= v == 0;
+        ok("trip: no turn, no stale card", transparent);
+    }
+
     /* the app's example over the navigation's, and its end (card_choice.h) */
     {
         CardChoice ch;

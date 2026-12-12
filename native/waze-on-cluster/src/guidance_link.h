@@ -22,7 +22,7 @@
  * eventgroup 0x0002) and guidingProvider (event 0x8015 in eventgroup
  * 0x0015), each a u32, with which the card holds its manoeuvre through the
  * box's empty spells (guided_card.h); and the destination's arrival time
- * and the time left, its finalDestinationInfo (event 0x8005 in eventgroup
+ * and the time and distance left, its finalDestinationInfo (event 0x8005 in eventgroup
  * 0x0005, arrival.h). They go with the navigation's manoeuvre on the card,
  * dropped when the navigation stops guiding or guidance passes from one
  * phone to another (ArrivalShown). The arrival time shows only as it checks
@@ -30,11 +30,9 @@
  * instance 1, event 0x801E in eventgroup 1, which uid 5000's policy allows
  * as well), plus the time left (arrival.h),
  * once as each payload comes, its outcome kept until the next; the clock's
- * first payload is logged in hex, and each change of the check's outcome. The log has that event's length and its
- * first 26 bytes in hex, the ones the card reads, never the rest (the
- * destination's position and more): a change of them at most once a
- * minute, or once every 10 s when what the card shows changes, to check
- * their layout against a drive. From KombiIF it also reads the cluster's
+ * first payload is logged in hex. For finalDestinationInfo only the
+ * payload length, clock check and the availability of the time and
+ * metric distance are reported. From KombiIF it also reads the cluster's
  * navigation view, statusConfigurationKombi5 (event 0x8037 in the same
  * eventgroup, cluster_nav_view.h), logged with its bytes (the first payload,
  * then each change), for main's status.
@@ -160,7 +158,7 @@ private:
     ArrivalShown arrival_;   /* the arrival time and time left (arrival.h) */
     int64_t arrival_ms_ = 0; /* when the last 0x8005 payload came (steady_ms) */
     ArrivalCheck noted_check_ = ArrivalCheck::None;
-    std::string logged_destination_;   /* the 0x8005 payload last logged */
+    int logged_destination_ = -1;   /* last time/distance availability flags */
     std::chrono::steady_clock::time_point destination_logged_at_;
     Maneuver published_;   /* the card's manoeuvre take() last handed over */
     /* events (kind << 16 | direction) and units not known, not logged yet */

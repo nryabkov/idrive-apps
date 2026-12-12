@@ -35,6 +35,7 @@
 
 #include "alt_screen.h"
 #include "card_choice.h"
+#include "card_limit.h"
 #include "config.h"
 #include "control.h"
 #include "opt_in.h"
@@ -74,7 +75,8 @@ const char kUnreadLocalConf[] = "/var/opt/waze-on-cluster/waze-on-cluster.local.
 
 /* turn_card_blocked: why the turn card gets no manoeuvres
  * (cluster_nav_view.h), "" when nothing keeps them away. */
-std::string status_line(const FeedStatus &s, const char *turn_card, const char *turn_card_blocked)
+std::string status_line(const FeedStatus &s, const char *turn_card, const char *turn_card_blocked,
+                        const std::string &turn_inputs)
 {
     return "{\"ev\":\"status\",\"state\":" + json_escape(s.state) + ",\"target\":" + json_escape(s.target) +
            ",\"page\":" + json_escape(s.page) + ",\"reason\":" + json_escape(s.reason) +
@@ -89,6 +91,7 @@ std::string status_line(const FeedStatus &s, const char *turn_card, const char *
            ",\"hud_x\":" + std::to_string(s.hud_offset_x) + ",\"hud_y\":" + std::to_string(s.hud_offset_y) +
            ",\"hud_keep_shown\":" + (s.hud_keep_shown ? "1" : "0") +
            ",\"turn_card\":" + json_escape(turn_card) +
+           turn_inputs +
            /* only while a cluster setting keeps the card's manoeuvres away */
            (*turn_card_blocked ? ",\"turn_card_blocked\":" + json_escape(turn_card_blocked) : std::string()) +
            /* only while hosted: otherwise the line is as it always was */
@@ -97,7 +100,10 @@ std::string status_line(const FeedStatus &s, const char *turn_card, const char *
 
 class Server : public Control::Handler {
 public:
-    Server(MapFeeds *feeds, GuideSetting *guide, TurnCardSetting *card) : feeds_(feeds), guide_(guide), card_(card) {}
+    Server(MapFeeds *feeds, GuideSetting *guide, TurnCardSetting *card, const std::string &fifo)
+        : feeds_(feeds), guide_(guide), card_(card), limit_("/var/opt/waze-on-cluster/cluster-scene-options.json", fifo)
+    {
+    }
     void set_control(Control *c) { control_ = c; }
 
     /* cluster and hud turn the map on each off or on ("on"), hud also sizes
@@ -191,7 +197,34 @@ public:
     void set_guided(const Maneuver &m)
     {
         choice_.set_guided(m);
-        show_maneuver();
+        /* Refresh route and limit together before feeding the compositor. */
+        guidance_dirty_ = true;
+    }
+
+    /* The only external input is a fresh road-sign observation for an
+     * active CarPlay route, never a camera or a driver-selected speed. */
+    void update_limit(bool carplay, int64_t now)
+    {
+        const bool eligible = carplay && feeds_->card_has_map() && card_->mode() != TurnCardSetting::Off &&
+                              !choice_.example() && choice_.shown().kind != Maneuver::None;
+        const int64_t wall = std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+        if (limit_.update(eligible, now, wall) || guidance_dirty_) {
+            show_maneuver();
+            guidance_dirty_ = false;
+        }
+    }
+
+    /* Source availability only. This is not a claim that the cluster
+     * displayed a layer. No street names, distances or raw payloads. */
+    std::string turn_inputs(bool phone) const
+    {
+        const auto &m = choice_.shown();
+        const char *source = choice_.example() ? "preview" : m.kind == Maneuver::None ? "none" :
+                             phone ? "phone" : "route_box";
+        return ",\"turn_source\":" + json_escape(source) +
+               ",\"trip_distance_available\":" + (m.trip_distance.empty() ? "0" : "1") +
+               ",\"road_limit_input\":" + json_escape(limit_.reason());
     }
 
     /* Each pass of the main loop: the app's example ends once its time is
@@ -228,12 +261,20 @@ public:
 private:
     /* The card shows the app's example while it lasts, the navigation's
      * manoeuvre otherwise (card_choice.h). */
-    void show_maneuver() { feeds_->set_maneuver(choice_.shown()); }
+    void show_maneuver()
+    {
+        Maneuver m = choice_.shown();
+        if (!choice_.example() && m.kind != Maneuver::None)
+            m.limit_kmh = limit_.value();
+        feeds_->set_maneuver(m);
+    }
 
     MapFeeds *feeds_;
     GuideSetting *guide_;
     TurnCardSetting *card_;
     CardChoice choice_;
+    CardLimit limit_;
+    bool guidance_dirty_ = false;
     Control *control_ = nullptr;
     uint64_t log_seq_ = 0;
     std::string last_;
@@ -359,7 +400,7 @@ int serve(Config cfg)
     MapFeeds feed(fc, cfg.num("cluster") == 1, cfg.num("hud") == 1, (unsigned)cfg.num("hud_fps"));
     TurnCardSetting card(cfg.str("turn_card"), cfg.str("turn_card_state_file"));
     feed.set_turn_card(card.mode() != TurnCardSetting::Off, card.mode() == TurnCardSetting::Top);
-    Server server(&feed, &guide, &card);
+    Server server(&feed, &guide, &card, vc.fifo_path);
     Control control(&server);
     server.set_control(&control);
     if (!control.listen(cfg.str("socket_path"), (unsigned)std::strtoul(cfg.str("socket_mode").c_str(), nullptr, 8),
@@ -480,6 +521,7 @@ int serve(Config cfg)
         const VideoProducer::StreamState st = producer.update_live(live, now);
         producer.set_pictures(feed.wants_frames());
         feed.set_stream(live, st.frozen, st.picture);
+        server.update_limit(live && !st.frozen && provider == 1 && guidance.guiding() == 1, now);
         feed.set_picture_coming(producer.picture_pending());
         const bool renderer_ev = feed.poll(now, p, feed_fds_from);
         if (feed.fps_cap() != fps_cap) {
@@ -516,7 +558,8 @@ int serve(Config cfg)
             status = status_line(fs, card.name(),
                                  turn_card_blocked(guided && !guidance.on_hook() && card.mode() != TurnCardSetting::Off &&
                                                        feed.card_has_map(),
-                                                   guidance.guiding(), guidance.nav_view()));
+                                                   guidance.guiding(), guidance.nav_view()),
+                                 server.turn_inputs(guided && guidance.on_hook()));
             /* The frame rate changes the status every second; the log keeps
              * to its state, reason and target, so the app's last lines are not
              * all status. */

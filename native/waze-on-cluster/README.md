@@ -144,7 +144,7 @@ the cluster is hidden (cluster-render README, "Guide hold"). The app's
 **Hide BMW's turn box** checkbox turns that off and on at once.
 
 **Turn card.** The next manoeuvre (an arrow, the distance and the road),
-the arrival time and the time left as an image layer over the cluster map
+the arrival time, remaining time and trip distance as an image layer over the cluster map
 (`src/turn_card.h`): at the top of the map, on two lines (the default);
 below the phone's position arrow and the street name it writes there,
 compact (all on one line); or none. It shows and hides with the map, on
@@ -186,6 +186,34 @@ scripts, Khmer, Myanmar, Lao) are not drawn. A letter none of the fonts
 has is a `?`, and a line that does not fit ends in an ellipsis.
 `make build/host/turn_card_preview` writes every kind of card as one
 picture, `scripts` the road names in each pack's script.
+
+**Trip distance and optional road sign.** The distance at the arrow is
+always to the next turn. The distance at the right is to the final
+destination. The latter requires a valid trip duration and an unambiguous
+metric `formattedDistance` after the fixed part of Guidance event 0x8005.
+Unknown formats leave it blank. A missing clock can suppress arrival time
+independently. The expanded plate is 448 pixels wide, centred on the
+same axis at either map scale. With no extra data the plate stays 360
+pixels wide. The compact layout drops minutes first when space is tight.
+
+The WOCG turn messages do not provide a road speed limit. Ticking
+`showSpeedLimit` in Maps on Cluster opts into a separate **optional**
+observation. The requested scene URL cannot supply a value by itself.
+The reader needs a live CarPlay route, a visible map and turn, and an
+external validated Yandex sign producer. None is bundled or started here.
+No ETA app or additional service is required for the trip distance.
+The producer atomically replaces `carplay-limit.json` next to the video
+FIFO with a flat record containing `source` (the string `yandex-carplay`),
+`kmh` (integer, 5–200) and `observedAt` (integer Unix milliseconds at
+capture on the head unit's clock). Regular files only, owned by root or
+the service user, no group or other write permission. Remove the file on
+loss of evidence. A new route needs a new sample. The reader expires
+observations after 3 seconds, even if the wall clock stalls. Unchecking
+the option disables the badge. No vehicle speed setting is read or written.
+
+Status keys `turn_source`, `trip_distance_available` and `road_limit_input`
+describe the inputs to this card. They cannot verify that an instrument
+cluster has actually displayed it. The raw video capture excludes this layer.
 
 What it shows is the phone's own next manoeuvre, whatever the cluster's
 central display area is set to, while the patch's hooks report it
@@ -239,9 +267,8 @@ the car's own clock (KombiIF's statusShowTimeDate) plus the time left, and
 keeps the outcome until the next one: within 2 min, it shows
 it; off by a time zone's whole quarter hours, it shows the car's clock plus
 the time left; otherwise, or while the car's clock is not known, no
-segment. The log has the event's length and the 26 bytes the card reads, in
-hex (not the destination's position after them), and each change of the
-check's outcome. The tool loads the unit's libvsomeip3 at run time, once
+time segment. The log reports payload length, clock checks and availability
+of the time and distance, without the destination payload. The tool loads the unit's libvsomeip3 at run time, once
 the card is on, so it starts on head-unit software without vsomeip 3 too.
 The cluster's central display area (CAR › Settings › Displays › Instrument
 cluster) decides whether there is a route box to read: set to Off or

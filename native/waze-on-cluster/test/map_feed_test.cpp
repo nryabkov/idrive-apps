@@ -1710,7 +1710,8 @@ static void turn_card()
     ok("turn card: moved to the top", c && c->params.rect.y == kTurnCardTopY && c->params.visible);
     /* Fit changes only the video. Check the actual card pixels and layer
      * against the unfitted slot, with guidance already on the map. */
-    auto fit_card = [&](bool fit, int y, uint32_t h, const std::vector<uint8_t> &rgba) {
+    auto fit_card = [&](bool fit, int y, uint32_t h, const std::vector<uint8_t> &rgba,
+                        int x = kTurnCardX, uint32_t w = kTurnCardW) {
         r.feed->set_cluster_fit(fit);
         r.pump(500, &f);
         const crs::Layer *image = card_layer(&r);
@@ -1726,8 +1727,8 @@ static void turn_card()
         std::string why;
         return video && video->params.rect.x == (fit ? 136 : 0) && video->params.rect.y == (fit ? 60 : 0) &&
                video->params.rect.w == (fit ? 816 : 1088) && video->params.rect.h == (fit ? 360 : 480) &&
-               image && image->params.rect.x == kTurnCardX && image->params.rect.y == y &&
-               image->params.rect.w == kTurnCardW && image->params.rect.h == h && image->params.z == 1 &&
+               image && image->params.rect.x == x && image->params.rect.y == y &&
+               image->params.rect.w == w && image->params.rect.h == h && image->params.z == 1 &&
                r.svc->compositor().state(image->id(), &why) == crs::LayerState::Shown &&
                r.st().state == "showing" && written;
     };
@@ -1744,6 +1745,25 @@ static void turn_card()
        c && c->params.rect.y == kTurnCardBottomY && c->params.rect.h == (int)kTurnCardCompactH && c->params.visible);
     ok("fit: compact guidance stays in the original slot", fit_card(true, kTurnCardBottomY, kTurnCardCompactH, low));
     ok("fit off: compact guidance stays in place", fit_card(false, kTurnCardBottomY, kTurnCardCompactH, low));
+
+    Maneuver trip = m;
+    trip.trip_distance = "8,4 km";
+    trip.arrival = "12:39";
+    trip.remaining = "15 min";
+    for (bool compact : {false, true}) {
+        const int y = compact ? kTurnCardBottomY : kTurnCardTopY;
+        const unsigned h = compact ? kTurnCardCompactH : kTurnCardH;
+        std::vector<uint8_t> detail;
+        for (unsigned kmh : {60u, 110u, 0u}) {
+            trip.limit_kmh = kmh;
+            render_turn_card(trip, &detail, compact);
+            const unsigned w = turn_card_width(trip);
+            const int x = turn_card_x(trip);
+            r.feed->set_card(&detail, w, h, x, y);
+            ok("trip: fit and restore keep the current trip pixels and the map", fit_card(true, y, h, detail, x, w) &&
+               fit_card(false, y, h, detail, x, w));
+        }
+    }
     r.feed->set_card(&next, kTurnCardW, kTurnCardH, kTurnCardX, kTurnCardTopY);
     r.pump(300, &f);
     c = card_layer(&r);

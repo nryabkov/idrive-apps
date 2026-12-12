@@ -152,7 +152,8 @@ void MapFeeds::send_card()
      * (turn_card.h) */
     const bool compact = !card_top_;
     render_turn_card(maneuver_, &card_, compact);
-    cluster_->set_card(&card_, kTurnCardW, compact ? kTurnCardCompactH : kTurnCardH, kTurnCardX,
+    cluster_->set_card(&card_, turn_card_width(maneuver_), compact ? kTurnCardCompactH : kTurnCardH,
+                       turn_card_x(maneuver_),
                        card_top_ ? kTurnCardTopY : kTurnCardBottomY);
 }
 
