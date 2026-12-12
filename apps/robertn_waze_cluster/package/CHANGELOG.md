@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Add four CarPlay scene preferences and display their saved URL. Delivery to CarPlay is unverified. Older map services show an update prompt.
+## 0.7.2
 
-## Unreleased
+- Add four CarPlay scene preferences and display their saved URL. Delivery to CarPlay is unverified. Older map services show an update prompt.
 
 ## 0.7.1
 

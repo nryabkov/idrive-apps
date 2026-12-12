@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Persist four requested CarPlay scene options in head-unit storage and report the resulting URL to the tile. The receiver transport is unchanged.
+## 0.16.2
 
-## Unreleased
+- Persist four requested CarPlay scene options in head-unit storage and report the resulting URL to the tile. The receiver transport is unchanged.
 
 ## 0.16.1
 
