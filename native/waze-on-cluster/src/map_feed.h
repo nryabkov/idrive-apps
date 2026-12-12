@@ -207,16 +207,17 @@ public:
      * RGBA at x, y of the map's picture; rgba null: none. It has a layer
      * only while the map is shown and its video live (not stalled, before
      * its first frame or refused), on a cluster target of the feed's own
-     * where the picture is shown at its size (not hosted, not scaled, not
-     * the HUD); that layer never asks for or holds the slot or BMW's turn
+     * with a native-size area before optional fit (not hosted or on the
+     * HUD); that layer never asks for or holds the slot or BMW's turn
      * box. Pixels that differ from the last card's go as one rectangle. */
     void set_card(const std::vector<uint8_t> *rgba, unsigned w, unsigned h, int x, int y);
     /* The card has a layer (for the tests and the status). */
     bool card_drawn() const { return card_layer_ != 0; }
     const std::string &target() const { return cfg_.target; }
+    /* Fit the video between the gauges without moving or resizing the card. */
+    void set_cluster_fit(bool fit);
     /* The HUD map's size (FeedConfig::hud_width_pct), applied at once to a
      * map on the HUD. */
-    void set_cluster_fit(bool fit);
     void set_hud_width(unsigned pct);
     /* The HUD map moved (FeedConfig::hud_offset_x/y), at once: the layer
      * only changes place, no new texture. Held inside the HUD: the offset
@@ -352,6 +353,7 @@ private:
     uint32_t layer_ = 0;
     cr::LayerOptions lo_;   /* the layer's options as last sent */
     /* the turn card as set, its layer (0: none) and its options as last sent */
+    crk::QuadRect card_area_{};   /* the unfitted map rectangle */
     std::vector<uint8_t> card_px_;
     unsigned card_w_ = 0, card_h_ = 0;
     int card_x_ = 0, card_y_ = 0;

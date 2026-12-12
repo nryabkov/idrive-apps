@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Support a centered map at 75% of its normal width and height. Changing this setting recreates only the map layer and preserves the HUD and decoder.
+Support a centered map at 75% of its normal width and height. The turn card keeps its usual size and position above or below the map arrow. Switching sizes preserves the HUD and decoder.
 
 ## 0.16.2
 

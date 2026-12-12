@@ -1708,6 +1708,32 @@ static void turn_card()
     r.pump(300, &f);
     c = card_layer(&r);
     ok("turn card: moved to the top", c && c->params.rect.y == kTurnCardTopY && c->params.visible);
+    /* Fit changes only the video. Check the actual card pixels and layer
+     * against the unfitted slot, with guidance already on the map. */
+    auto fit_card = [&](bool fit, int y, uint32_t h, const std::vector<uint8_t> &rgba) {
+        r.feed->set_cluster_fit(fit);
+        r.pump(500, &f);
+        const crs::Layer *image = card_layer(&r);
+        const crs::Layer *video = nullptr;
+        for (const crs::Layer *l : r.svc->compositor().layers())
+            if (std::string(l->kind()) == "video")
+                video = l;
+        const auto *graph = r.gpu.graph("map");
+        bool written = false;
+        if (graph)
+            for (const auto &kv : graph->shown.buffers)
+                written = written || kv.second.px == rgba;
+        std::string why;
+        return video && video->params.rect.x == (fit ? 136 : 0) && video->params.rect.y == (fit ? 60 : 0) &&
+               video->params.rect.w == (fit ? 816 : 1088) && video->params.rect.h == (fit ? 360 : 480) &&
+               image && image->params.rect.x == kTurnCardX && image->params.rect.y == y &&
+               image->params.rect.w == kTurnCardW && image->params.rect.h == h && image->params.z == 1 &&
+               r.svc->compositor().state(image->id(), &why) == crs::LayerState::Shown &&
+               r.st().state == "showing" && written;
+    };
+    ok("fit: top guidance stays in the original slot", fit_card(true, kTurnCardTopY, kTurnCardH, next));
+    ok("fit off: top guidance stays in place", fit_card(false, kTurnCardTopY, kTurnCardH, next));
+
     /* below the arrow the compact one: another shape, a new layer */
     std::vector<uint8_t> low;
     render_turn_card(m, &low, true);
@@ -1716,6 +1742,8 @@ static void turn_card()
     c = card_layer(&r);
     ok("turn card: the compact one below the arrow, its own height, shown",
        c && c->params.rect.y == kTurnCardBottomY && c->params.rect.h == (int)kTurnCardCompactH && c->params.visible);
+    ok("fit: compact guidance stays in the original slot", fit_card(true, kTurnCardBottomY, kTurnCardCompactH, low));
+    ok("fit off: compact guidance stays in place", fit_card(false, kTurnCardBottomY, kTurnCardCompactH, low));
     r.feed->set_card(&next, kTurnCardW, kTurnCardH, kTurnCardX, kTurnCardTopY);
     r.pump(300, &f);
     c = card_layer(&r);

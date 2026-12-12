@@ -149,6 +149,9 @@ void MapFeed::make_layer()
     else if (cfg_.rect.set())
         log_warn("render: map_rect %u,%u,%u,%u is outside %s (%ux%u); the map area instead", cfg_.rect.x,
                  cfg_.rect.y, cfg_.rect.w, cfg_.rect.h, cfg_.target.c_str(), tw, th);
+    /* Fit shrinks the video, not the turn card. Keep its original slot,
+     * including any configured offset, for both placement and eligibility. */
+    card_area_ = q;
     if (cfg_.cluster_fit && cfg_.target == "map") {
         const uint32_t width = q.w * 3 / 4, height = q.h * 3 / 4;
         q = crk::QuadRect{q.x + (q.w - width) / 2, q.y + (q.h - height) / 2, width, height};
@@ -305,13 +308,11 @@ void MapFeed::set_card(const std::vector<uint8_t> *rgba, unsigned w, unsigned h,
 
 void MapFeed::sync_card()
 {
-    /* only over a map shown at its picture's size on a cluster target of
-     * the feed's own (the card's place is in the picture's pixels), and
-     * only while that map is shown and its video live: not before its
-     * first frame, stalled or refused. Otherwise no layer at all. */
+    /* A native-size map area before optional fit, on the feed's own
+     * cluster target. As before, only while the video is live. */
     const bool live = lo_.visible && layer_state_ != "stalled" && layer_state_ != "error" && layer_state_ != "hidden";
     const bool want = !card_px_.empty() && !card_refused_ && layer_ && live && !hosted() && !scaling_ &&
-                      cfg_.target != "hud" && lo_.w == cfg_.video.w && lo_.h == cfg_.video.h;
+                      cfg_.target != "hud" && card_area_.w == cfg_.video.w && card_area_.h == cfg_.video.h;
     if (!want || (card_layer_ && card_lo_.target != lo_.target)) {
         if (card_layer_)
             client_.drop(card_layer_);
@@ -330,8 +331,8 @@ void MapFeed::sync_card()
     lo.contend = false;
     lo.guide_hold = true;
     lo.yield = true;
-    lo.x = lo_.x + card_x_;
-    lo.y = lo_.y + card_y_;
+    lo.x = (int)card_area_.x + card_x_;
+    lo.y = (int)card_area_.y + card_y_;
     lo.w = card_w_;
     lo.h = card_h_;
     if (!card_layer_) {
