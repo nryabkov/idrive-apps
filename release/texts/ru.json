@@ -2,5 +2,13 @@
   "cluster-render": {
     "title": "Рендерер приборной панели",
     "description": "Отрисовывает слои всех приложений на приборной панели и HUD, распределяя места на экране и общий лимит загрузки"
+  },
+  "waze-on-cluster": {
+    "title": "Maps on cluster",
+    "description": "Runs the cluster map in the background. It is installed with the Maps on cluster app, which you use to control it."
+  },
+  "robertn_waze_cluster": {
+    "title": "Maps on cluster",
+    "description": "Shows the CarPlay or Android Auto map on the instrument cluster, and on the HUD if you choose. On supported cars it turns on by itself after you install it and restart the head unit."
   }
 }
