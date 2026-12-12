@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.3
+
 Keep the tile title, menus and log controls in English when iDrive uses Russian.
 
 Choose the CarPlay map options in the tile, then press **Apply at next CarPlay start**. The status shows when a selection is saved, waiting for restart or loaded on the head unit. The phone decides which options to honour. To restore the standard map, clear all four boxes and apply again.

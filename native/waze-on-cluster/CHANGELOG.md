@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.3
+
 Apply the four saved map preferences to the CarPlay request for the instrument cluster on supported receivers. Wait for CarPlay's next start and report whether it loaded the selection. The initial display address stays unchanged.
 
 Show the remaining trip distance on the turn card when guidance supplies it. Only a separate, recent and valid observation can add a speed sign to the card.
