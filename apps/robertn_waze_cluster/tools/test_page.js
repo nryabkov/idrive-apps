@@ -1010,14 +1010,17 @@ async function scenePage(sock, nextStart) {
         runSource();
         await until('scene page', () => byName.wocSceneStatus.text === 'Standard map');
         displayLanguage('RUSSISCH');
-        const words = require('../locales/ru.json').words;
+        const title = JSON.parse(fs.readFileSync(path.join(PKG, 'rhmiData', 'variantGroups',
+            'Common', 'texts', 'ru_RU.json'), 'utf8')).SID_WOC_TITLE;
+        assert.strictEqual(title, 'Maps on cluster');
         const label = byName.wocSceneStatus;
         const apply = byName.wocSceneApply;
         const fields = [0, 1, 2, 3].map((i) => byName['wocScene' + i]);
         const rows = fields.concat([label, apply]);
-        const capture = (stage) => console.log('RHMI ' + JSON.stringify({ stage, rows: rows.map((r) =>
+        const capture = (stage) => console.log('RHMI ' + JSON.stringify({ stage, title, rows: rows.map((r) =>
             ({ id: r.id, text: r.text, selected: r.selected, enabled: r.enabled })) }));
-        await until('Russian map settings', () => label.text === words['Standard map']);
+        await until('English map settings', () => label.text === 'Standard map' && apply.text === 'Apply at next CarPlay start');
+        assert.deepStrictEqual(fields.map((r) => r.text), ['Request speed limit', 'Request compass', 'Request ETA', 'Request top-aligned manoeuvres']);
         capture('standard');
         for (const enable of [true, false]) {
             for (const field of fields) {
@@ -1025,14 +1028,14 @@ async function scenePage(sock, nextStart) {
                 field.emit('action');
                 await until('saved ' + field.text, () => field.selected === enable);
             }
-            await until('saved selection', () => label.text === words['Saved. Press Apply below.'] && apply.enabled);
+            await until('saved selection', () => label.text === 'Saved. Press Apply below.' && apply.enabled);
             capture(enable ? 'saved' : 'restore');
             apply.emit('action');
-            await until('pending start', () => label.text === words['Waiting for CarPlay to restart'] && !apply.enabled);
+            await until('pending start', () => label.text === 'Waiting for CarPlay to restart' && !apply.enabled);
             capture(enable ? 'pending' : 'restore-pending');
             assert.strictEqual(nextStart(), 'patched');
             OnlineApp.instance._control.patch.send({ cmd: 'status' });
-            await until('after start', () => label.text === words[enable ? 'Request loaded. Phone response unknown.' : 'Standard map']);
+            await until('after start', () => label.text === (enable ? 'Request loaded. Phone response unknown.' : 'Standard map'));
             assert(!apply.enabled);
             capture(enable ? 'loaded' : 'restored');
         }

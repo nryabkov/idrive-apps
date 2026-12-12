@@ -57,7 +57,8 @@ No. Leave them alone unless something is wrong.
 
 ## Settings
 
-The app is in the head unit's display language.
+The app follows the head unit's display language. This fork uses English
+for the tile and menus when iDrive is set to Russian.
 
 **General**
 
@@ -185,11 +186,11 @@ The map service and the patches are in
 
 ### Languages
 
-The app is in the head unit's display language, every one the iDrive 7 HMI
-offers: English (UK, US), German, Dutch (also Flemish), Danish, Swedish,
+The tile and its pages use English on a Russian iDrive 7 HMI. The other
+supported languages are English (UK, US), German, Dutch (also Flemish), Danish, Swedish,
 Norwegian, Finnish, Polish, Czech, Slovak, Slovenian, Hungarian, Romanian,
 French (France, Canada), Italian, Turkish, Spanish (Spain, Latin America),
-Portuguese (Portugal, Brazil), Greek, Russian, Ukrainian, Indonesian,
+Portuguese (Portugal, Brazil), Greek, Ukrainian, Indonesian,
 Vietnamese, Japanese, Korean, Simplified Chinese (also Cantonese
 simplified), Traditional Chinese (also Cantonese traditional), Arabic,
 Hebrew and Thai. A word a language has no translation for is English.

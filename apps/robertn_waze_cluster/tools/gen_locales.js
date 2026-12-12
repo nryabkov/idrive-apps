@@ -49,6 +49,9 @@ function read() {
             !Array.isArray(l.rhmiTexts) || !l.words || typeof l.words !== 'object') {
             throw new Error(`locales/${n}: not a locale (hmiLanguages, rhmiTexts, words)`);
         }
+        // This fork keeps the launcher, menus and logs in English on a
+        // Russian head unit. Preserve the upstream translation in source.
+        if (n === 'ru.json') Object.keys(l.words).forEach((key) => { l.words[key] = key; });
         return Object.assign({ code: n.slice(0, -5) }, l);
     });
 }
