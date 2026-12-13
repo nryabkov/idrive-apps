@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.6
+
 Read the Full cluster layout preference on the turn card. All four requests are still required. Without a fresh observation the card leaves the speed limit blank.
 
 ## 0.16.5

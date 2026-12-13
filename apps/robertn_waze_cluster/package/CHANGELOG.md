@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.6
+
 Require the map service that recognizes Full cluster layout on the turn card. The layout request alone cannot tell whether the phone supplies a speed limit.
 
 ## 0.7.5
