@@ -1,5 +1,7 @@
 # Maps on cluster
 
+This fork combines upstream map service changes through 0.16.6 and renderer changes through 0.9.7 with the English tile, map fit, remaining distance and optional full layout. Install the matched set from this fork, as its version sequence is separate. Wireless audio troubleshooting now includes temporary DLT tracing and in-memory samples. See the [service documentation](../../native/waze-on-cluster/README.md).
+
 Shows your phone's navigation map on the instrument cluster of a BMW with
 iDrive 7. It can also show it on the head-up display (experimental).
 

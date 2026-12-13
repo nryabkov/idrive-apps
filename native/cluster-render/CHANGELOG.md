@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Bring in upstream renderer changes through 0.9.7. Update changed map regions, share repeated colours and details and recover sharpness progressively. Add upload counters, validate upload settings and restore turn-box hiding after seat-belt warnings clear.
+
 ## 0.9.4
 
 On iDrive 7, the cluster map no longer stays black after a head-unit restart: when BMW's navigation map fails to load into the map area, which makes the cluster hide that area, the map is mapped again and shows.
