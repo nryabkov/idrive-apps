@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.5
+
 Update the map service and renderer together. Keep the English controls, map fit, trip distance and optional full CarPlay layout. Save logs includes samples for investigating audio interruptions.
 
 ## 0.7.4

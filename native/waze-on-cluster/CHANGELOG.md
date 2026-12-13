@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.16.5
+
 Bring in upstream changes through 0.16.6 with this fork's map fit, trip distance and reversible full cluster request. The map requests up to 30 fps on supported phones and uses the updated renderer to reduce traffic. Save logs adds one-second samples in RAM and wireless audio diagnostics. The service temporarily enables DLT tracing during wireless sessions and records patch compatibility for Store statistics. Includes Android Auto receive-buffer and shutdown fixes.
 
 ## 0.16.4

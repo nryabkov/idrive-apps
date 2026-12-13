@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.9.5
+
 Bring in upstream renderer changes through 0.9.7. Update changed map regions, share repeated colours and details and recover sharpness progressively. Add upload counters, validate upload settings and restore turn-box hiding after seat-belt warnings clear.
 
 ## 0.9.4
