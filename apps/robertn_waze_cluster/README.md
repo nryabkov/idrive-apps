@@ -21,8 +21,12 @@ the map stream from the phone are separate. Requires waze-on-cluster 0.16.3.
 
 ## Install
 
+Use the source that installed the tile. The two catalogs have independent
+version numbers. The owner tile requests its matching background map service
+and Cluster Render through the Store.
+
 1. In the [mgu Store](https://github.com/robertnisipeanu/mgu-store), install
-   **Maps on cluster** from the `robertnisipeanu/idrive-apps` source (add the
+   **Maps on cluster** from the `nryabkov/idrive-apps` source (add the
    source if your Store doesn't list it). The Store installs everything it
    needs with it.
 2. Restart the head unit when the Store asks.

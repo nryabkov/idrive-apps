@@ -5,6 +5,10 @@ Apps for the iDrive 7 head unit of a BMW, installed from the
 
 ## Maps on cluster
 
+This fork adds an English tile, a 75% map option, remaining distance
+and an experimental full layout request. The phone decides whether to draw
+a speed limit. Install updates from this fork to keep these controls.
+
 Shows your phone's navigation map on the instrument cluster: CarPlay (Waze,
 Apple Maps or Google Maps) or Android Auto (Google Maps). It can also show it
 on the head-up display (experimental).
@@ -12,7 +16,7 @@ on the head-up display (experimental).
 ![The map on the cluster](docs/hud/cluster-map.jpg)
 
 **Install:** in the Store, install **Maps on cluster** from the
-`robertnisipeanu/idrive-apps` source (add the source if your Store doesn't
+`nryabkov/idrive-apps` source (add the source if your Store doesn't
 list it). Restart the head unit when the Store asks, and
 in the car's settings set **Instrument cluster > Central display area** to
 **Map view**. On a
