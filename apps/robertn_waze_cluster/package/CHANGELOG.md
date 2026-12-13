@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Require the map service that recognizes Full cluster layout on the turn card. The layout request alone cannot tell whether the phone supplies a speed limit.
+
 ## 0.7.5
 
 Update the map service and renderer together. Keep the English controls, map fit, trip distance and optional full CarPlay layout. Save logs includes samples for investigating audio interruptions.

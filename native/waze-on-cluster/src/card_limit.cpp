@@ -52,7 +52,8 @@ bool record(const std::string &text, bool scene, std::map<std::string, std::stri
                 return false;
             space();
             if (scene) {
-                if ((key != "showSpeedLimit" && key != "showCompass" && key != "showETA" && key != "maneuverLayout") ||
+                if ((key != "showSpeedLimit" && key != "showCompass" && key != "showETA" &&
+                     key != "maneuverLayout" && key != "fullCluster") ||
                     text.compare(i, 4, "true") != 0)
                     return false;
                 i += 4;
@@ -76,6 +77,10 @@ bool record(const std::string &text, bool scene, std::map<std::string, std::stri
             return false;
     }
     space();
+    // Match cluster_scene.js. Full is a layout, never an independent opt-in.
+    // The four hints and the layout must all be present, unique and true.
+    if (scene && fields->count("fullCluster") && fields->size() != 5)
+        return false;
     return i == text.size();
 }
 

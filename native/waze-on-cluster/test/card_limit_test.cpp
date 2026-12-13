@@ -37,6 +37,28 @@ int main()
         return save(sample, "{\"source\": \"yandex-carplay\", \"kmh\": " + std::to_string(kmh) +
                             ", \"observedAt\": " + std::to_string(start + when) + "}");
     };
+    // Exercise every selection the tile can produce and every partial Full
+    // request. A valid request alone must never supply a number.
+    const char *keys[] = {"showSpeedLimit", "showCompass", "showETA", "maneuverLayout", "fullCluster"};
+    auto selection = [&](unsigned mask) {
+        std::string data = "{";
+        for (unsigned i = 0; i < 5; ++i) {
+            if (!(mask & (1u << i)))
+                continue;
+            if (data.size() > 1)
+                data += ',';
+            data += std::string("\"") + keys[i] + "\":true";
+        }
+        return data + "}";
+    };
+    for (unsigned mask = 0; mask < 32; ++mask) {
+        CardLimit probe(scene, root + "/alt.h264");
+        const char *expected = (mask > 15 && mask != 31) ? "scene_error" : (mask & 1) ? "absent" : "off";
+        ok(("layout mask " + std::to_string(mask)).c_str(),
+           save(scene, selection(mask)) && !probe.update(true, 0, start) &&
+           !probe.value() && probe.reason() == std::string(expected));
+    }
+    ok("reset preferences", unlink(scene.c_str()) == 0);
     CardLimit limit(scene, root + "/alt.h264");
     auto state = [&](bool active, int64_t ms, unsigned value, const char *why, bool change) {
         return limit.update(active, ms, start + ms) == change && limit.value() == value && limit.reason() == std::string(why);
@@ -92,6 +114,21 @@ int main()
     ok("new sample already in file at expiry", frame(21398, 90) && state(true, 21400, 90, "observed", true));
     ok("one observation may not change its number", frame(21398, 50) && state(true, 21650, 0, "replaced", true));
     ok("malformed record with trailing bytes", save(sample, "{}garbage") && state(true, 21900, 0, "malformed", false));
+    ok("Full uses a fresh observation", save(scene, selection(31)) && frame(23000, 50) &&
+       state(true, 23000, 50, "observed", true));
+    ok("partial Full clears the number", save(scene, selection(29)) &&
+       state(true, 24000, 0, "scene_error", true));
+    ok("Full flag must be true", save(scene, "{\"fullCluster\":false," + selection(15).substr(1)) &&
+       state(true, 25000, 0, "scene_error", false));
+    ok("unknown layout key fails closed", save(scene, "{\"full\":true," + selection(15).substr(1)) &&
+       state(true, 26000, 0, "scene_error", false));
+    ok("duplicate layout key fails closed", save(scene, "{\"fullCluster\":true," + selection(31).substr(1)) &&
+       state(true, 27000, 0, "scene_error", false));
+    ok("layout flags are not sample fields", save(scene, selection(31)) &&
+       save(sample, "{\"source\":\"yandex-carplay\",\"kmh\":50,\"observedAt\":1800000028000,\"fullCluster\":true}") &&
+       state(true, 28000, 0, "malformed", false));
+    ok("return to the map", save(scene, selection(15)) && frame(29000, 40) &&
+       state(true, 29000, 40, "observed", true));
     ok("cleanup", unlink(sample.c_str()) == 0 && unlink(scene.c_str()) == 0 && rmdir(dir) == 0);
     return failures ? 1 : 0;
 }
