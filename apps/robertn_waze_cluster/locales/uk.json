@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Очікування перезапуску CarPlay",
     "Standard map": "Звичайна карта",
     "Request loaded. Phone response unknown.": "Запит завантажено. Відповідь iPhone невідома.",
-    "Apply at next CarPlay start": "Застосувати під час наступного запуску CarPlay"
+    "Apply at next CarPlay start": "Застосувати під час наступного запуску CarPlay",
+    "Full cluster layout (test)": "Повний вигляд панелі (тест)",
+    "Full layout needs all four requests": "Для повного вигляду виберіть усі чотири запити"
   }
 }

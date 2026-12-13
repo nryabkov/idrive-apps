@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Čaká sa na reštart CarPlay",
     "Standard map": "Štandardná mapa",
     "Request loaded. Phone response unknown.": "Požiadavka načítaná. Odpoveď iPhonu nie je známa.",
-    "Apply at next CarPlay start": "Použiť pri ďalšom spustení CarPlay"
+    "Apply at next CarPlay start": "Použiť pri ďalšom spustení CarPlay",
+    "Full cluster layout (test)": "Celé zobrazenie prístrojov (test)",
+    "Full layout needs all four requests": "Pre celé zobrazenie vyberte všetky štyri požiadavky"
   }
 }

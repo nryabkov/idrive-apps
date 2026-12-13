@@ -26,11 +26,13 @@ fs.writeFileSync(target, original);
 var vanilla = make([]), plain = patcher.overlay(original, vanilla).buf;
 assert(loc.showui.sceneAvailable);
 var checked = [];
-for (var i = 0; i < 16; ++i) {
+for (var row = 0; row <= 16; ++row) {
+    var i = row === 16 ? 31 : row;
     var fields = query.filter(function (_, pos) { return (1 << pos) & i; });
-    var expected = base + (i ? '?' + fields.join('&') : '');
+    var expected = (i === 31 ? 'maps:/car/instrumentcluster' : base) + (i ? '?' + fields.join('&') : '');
     var settings = {};
     fields.reverse().forEach(function (value) { settings[value.split('=')[0]] = true; });
+    if (i === 31) settings.fullCluster = true;
     var choice = scenes.fromOptions(settings);
     assert.strictEqual(choice.url, expected);
     assert.strictEqual(choice.mask, i);
@@ -58,13 +60,20 @@ for (var i = 0; i < 16; ++i) {
     checked.push(expected);
 }
 var active = fs.readFileSync(plan, 'utf8');
-['-1', '16', '1\n', '01', '', 'maps:/car/instrumentcluster/map', '1.0'].forEach(function (bad) {
+['-1', '16', '17', '30', '32', '031', '31 ', '1\n', '01', '', 'maps:/car/instrumentcluster/map', '1.0'].forEach(function (bad) {
     assert.strictEqual(make(['--scene-mask', bad], true), active);
 });
 assert.strictEqual(make(['--scene-mask', '1', '--scene-mask', '2'], true), active);
 assert.throws(function () { scenes.fromOptions({ showSpeedLimit: 'yes' }); });
 assert.throws(function () { scenes.fromOptions(JSON.parse('{"__proto__":true}')); });
 assert.throws(function () { scenes.fromOptions({ customUrl: true }); });
+assert.throws(function () { scenes.fromOptions({ fullCluster: true }); });
+assert.throws(function () { scenes.fromOptions({ fullCluster: false }); });
+for (var invalid = 16; invalid < 31; invalid++) {
+    assert.strictEqual(scenes.maskOf(String(invalid)), -1);
+    assert.throws(function () { scenes.parts(invalid, 64); });
+    assert.throws(function () { scenes.withMask(['--panel', 'high'], invalid); });
+}
 var altered = Buffer.from(original);
 altered[loc.showui.str + 120] ^= 1;
 [altered, sample.build({ setShowUi: true }).buf, sample.build({ pointShow: true }).buf].forEach(function (b) {
@@ -79,8 +88,9 @@ fs.writeFileSync(plan, damaged);
 assert(/^overlay:\s+NO/m.test(run(['overlay', '--plan', plan])));
 assert.strictEqual(make(['--scene-mask', '0']), vanilla);
 assert.strictEqual(make([]), vanilla);
-assert.strictEqual(new Set(checked).size, 16);
-console.log('PASS 16 cluster scenes. Initial URL unchanged, exact ShowUI strings, no other changes, unsupported inputs refused, default restored.');
+assert.strictEqual(new Set(checked).size, 17);
+console.log('PASS 16 map scenes and 1 full layout. Initial URL unchanged, exact ShowUI strings, no other changes, unsupported inputs refused, default restored.');
 console.log(checked[15]);
+console.log(checked[16]);
 cp.execFileSync(process.execPath, [path.join(__dirname, 'patchd_patch_test.js'), '--cluster-scene'],
     { stdio: 'inherit', timeout: 90000 });

@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Venter på omstart av CarPlay",
     "Standard map": "Standardkart",
     "Request loaded. Phone response unknown.": "Forespørsel lastet. Ukjent svar fra iPhone.",
-    "Apply at next CarPlay start": "Bruk ved neste start av CarPlay"
+    "Apply at next CarPlay start": "Bruk ved neste start av CarPlay",
+    "Full cluster layout (test)": "Full instrumentvisning (test)",
+    "Full layout needs all four requests": "Velg alle fire forespørslene for full visning"
   }
 }

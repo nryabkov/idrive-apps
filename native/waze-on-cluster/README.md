@@ -330,6 +330,14 @@ request. The initial display URL remains the standard map address. No
 arbitrary URL or display identifier is accepted. A receiver must support
 the full string and the existing plan must still be valid.
 
+With Maps on cluster 0.7.4 and service 0.16.4 the optional `fullCluster`
+preference selects the full layout for an otherwise identical four-option
+request. The existing map choices (0 through 15) are unchanged. Only the
+full selection (31) uses `maps:/car/instrumentcluster` without `/map`.
+The switch defaults to off. Switch it off and apply to restore the previous
+map-only request before rolling back to an older service. Clearing any
+of the four requests also clears the full layout selection.
+
 The service leaves the running projection alone. A pending status lasts
 until the head unit's CarPlay service starts with the new selection.
 Loaded describes only the local request. The phone may ignore any option.

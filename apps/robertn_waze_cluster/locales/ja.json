@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "CarPlay の再起動を待っています",
     "Standard map": "標準地図",
     "Request loaded. Phone response unknown.": "リクエストを読み込みました。iPhone の応答は未確認です。",
-    "Apply at next CarPlay start": "次回の CarPlay 起動時に適用"
+    "Apply at next CarPlay start": "次回の CarPlay 起動時に適用",
+    "Full cluster layout (test)": "メーター全体表示（テスト）",
+    "Full layout needs all four requests": "全体表示には4つのリクエストをすべて選択"
   }
 }

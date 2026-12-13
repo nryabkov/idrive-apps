@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Odotetaan CarPlayn uudelleenkäynnistystä",
     "Standard map": "Vakiokartta",
     "Request loaded. Phone response unknown.": "Pyyntö ladattu. iPhonen vastausta ei tiedetä.",
-    "Apply at next CarPlay start": "Käytä CarPlayn käynnistyessä uudelleen"
+    "Apply at next CarPlay start": "Käytä CarPlayn käynnistyessä uudelleen",
+    "Full cluster layout (test)": "Koko mittariston näkymä (kokeilu)",
+    "Full layout needs all four requests": "Valitse kaikki neljä pyyntöä koko näkymää varten"
   }
 }

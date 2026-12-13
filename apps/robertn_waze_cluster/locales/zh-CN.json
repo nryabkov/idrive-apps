@@ -123,6 +123,8 @@
     "Waiting for CarPlay to restart": "正在等待 CarPlay 重新启动",
     "Standard map": "标准地图",
     "Request loaded. Phone response unknown.": "请求已加载，尚无法确认 iPhone 的响应。",
-    "Apply at next CarPlay start": "下次启动 CarPlay 时应用"
+    "Apply at next CarPlay start": "下次启动 CarPlay 时应用",
+    "Full cluster layout (test)": "完整仪表布局（测试）",
+    "Full layout needs all four requests": "选择全部四项请求以使用完整布局"
   }
 }

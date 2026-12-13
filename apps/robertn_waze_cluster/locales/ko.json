@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "CarPlay가 다시 시작되기를 기다리는 중",
     "Standard map": "기본 지도",
     "Request loaded. Phone response unknown.": "요청을 불러왔습니다. iPhone 응답은 확인되지 않았습니다.",
-    "Apply at next CarPlay start": "다음 CarPlay 시작 시 적용"
+    "Apply at next CarPlay start": "다음 CarPlay 시작 시 적용",
+    "Full cluster layout (test)": "계기판 전체 보기(시험)",
+    "Full layout needs all four requests": "전체 보기에는 요청 4개를 모두 선택하세요"
   }
 }

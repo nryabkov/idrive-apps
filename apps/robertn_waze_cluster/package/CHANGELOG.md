@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Test the full cluster layout with all four CarPlay requests selected. Turn off **Full cluster layout (test)** to return to the same map with the same four requests. Use **Apply at next CarPlay start** for either change. The phone decides which details it can show.
+
 ## 0.7.3
 
 Keep the tile title, menus and log controls in English when iDrive uses Russian.

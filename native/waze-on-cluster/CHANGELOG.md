@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Offer one more instrument cluster request with all four map options. It asks the phone for the full cluster layout. The initial display, previous selections and default map stay unchanged. Phone support varies.
+
 ## 0.16.3
 
 Apply the four saved map preferences to the CarPlay request for the instrument cluster on supported receivers. Wait for CarPlay's next start and report whether it loaded the selection. The initial display address stays unchanged.

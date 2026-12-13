@@ -983,6 +983,32 @@
             }
           ]
         },
+        "108": {
+          "type": "checkBox",
+          "name": "wocScene4",
+          "properties": {
+            "Visible": {
+              "value": 1,
+              "type": "UInt"
+            },
+            "Focusable": {
+              "value": 3,
+              "type": "UInt"
+            }
+          },
+          "rows": [
+            {
+              "Text": {
+                "value": "Full cluster layout (test)",
+                "type": "Text"
+              },
+              "eParam_RowSelected": {
+                "value": false,
+                "type": "Bool"
+              }
+            }
+          ]
+        },
         "105": {
           "type": "label",
           "name": "wocSceneStatus",

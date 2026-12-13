@@ -310,7 +310,8 @@ async function sceneTest() {
         assert(r.scene && r.scene.stage === stage, 'expected ' + stage + ' / ' + JSON.stringify(r));
         assert.strictEqual(r.scene.plannedMask, planned);
         assert.strictEqual(r.scene.mask, mask);
-        assert.strictEqual(r.scene.plannedUrl, planned ? full : base);
+        assert.strictEqual(r.scene.fullClusterAvailable, true);
+        assert.strictEqual(r.scene.plannedUrl, planned === 31 ? full.replace('/map?', '?') : planned ? full : base);
         assert.strictEqual(r.scene.canApply, planned !== mask);
         assert.strictEqual(r.scene.editable, true);
         console.log('ok   cluster scene ' + stage + ' saved=' + mask + ' plan=' + planned);
@@ -325,6 +326,10 @@ async function sceneTest() {
     check(await settled({ cmd: 'status' }), 'loaded', 0, 0);
     var original = fs.readFileSync(plan);
     var prior = inmemRecord().args;
+    r = await settled({ cmd: 'scene-option', key: 'fullCluster', enabled: true });
+    assert.strictEqual(r.ev, 'refused');
+    assert.strictEqual(r.reason, 'invalid scene combination');
+    check(await settled({ cmd: 'status' }), 'loaded', 0, 0);
     for (var i = 0; i < keys.length; ++i)
         r = await settled({ cmd: 'scene-option', key: keys[i], enabled: true });
     check(r, 'saved', 0, 15);
@@ -336,7 +341,20 @@ async function sceneTest() {
     assert.deepStrictEqual(inmemRecord().args, prior.concat(['--scene-mask', '15']));
     assert.strictEqual(nextStart(), 'patched');
     check(await settled({ cmd: 'status' }), 'loaded', 15, 15);
-    for (i = 0; i < keys.length; ++i)
+    var mapOnly = fs.readFileSync(plan);
+    check(await settled({ cmd: 'scene-option', key: 'fullCluster', enabled: true }), 'saved', 15, 31);
+    assert(mapOnly.equals(fs.readFileSync(plan)));
+    check(await settled({ cmd: 'scene-apply', mask: 31 }), 'pending', 31, 31);
+    assert.deepStrictEqual(inmemRecord().args, prior.concat(['--scene-mask', '31']));
+    assert.strictEqual(nextStart(), 'patched');
+    check(await settled({ cmd: 'status' }), 'loaded', 31, 31);
+    check(await settled({ cmd: 'scene-option', key: 'fullCluster', enabled: false }), 'saved', 31, 15);
+    check(await settled({ cmd: 'scene-apply', mask: 15 }), 'pending', 15, 15);
+    assert.strictEqual(nextStart(), 'patched');
+    assert(mapOnly.equals(fs.readFileSync(plan)));
+    check(await settled({ cmd: 'scene-option', key: 'fullCluster', enabled: true }), 'saved', 15, 31);
+    check(await settled({ cmd: 'scene-option', key: keys[0], enabled: false }), 'saved', 15, 14);
+    for (i = 1; i < keys.length; ++i)
         r = await settled({ cmd: 'scene-option', key: keys[i], enabled: false });
     check(r, 'saved', 15, 0);
     check(await settled({ cmd: 'scene-apply', mask: 0 }), 'pending', 0, 0);

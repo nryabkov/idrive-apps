@@ -130,7 +130,10 @@ const HIDE_SETTLE_MS = 800;
 const LANG_INIT_WAIT_MS = 150;
 const HMI_CONTEXT = ['de.bmw.infotainment.hmi.hmicontext.HMIContext', 'HMI_CID'];
 const { t } = i18n;
-const SCENE_KEYS = ['showSpeedLimit', 'showCompass', 'showETA', 'maneuverLayout'];
+const SCENE_KEYS = ['showSpeedLimit', 'showCompass', 'showETA', 'maneuverLayout', 'fullCluster'];
+function fullLayoutReady(scene) {
+    return !!(scene && scene.fullClusterAvailable === true && (scene.mask === 15 || scene.mask === 31));
+}
 const QR_DIR = path.join(fs.existsSync('/dev/shm') ? '/dev/shm' : os.tmpdir(),
     `robertn_waze_cluster_qr_${typeof process.getuid === 'function' ? process.getuid() : 'x'}`);
 
@@ -251,7 +254,8 @@ class WazeClusterApp extends OnlineApp {
                 const state = this._control.patchStatus;
                 const scene = state && state.scene;
                 delete this._written['selected:' + name];
-                if (scene && scene.transport === 'cluster-showui' && scene.editable && scene.options && this._control.connectedPatch()) {
+                if (scene && scene.transport === 'cluster-showui' && scene.editable && scene.options &&
+                    (key !== 'fullCluster' || fullLayoutReady(scene)) && this._control.connectedPatch()) {
                     this._control.patch.send({ cmd: 'scene-option', key, enabled: scene.options[key] !== true });
                 }
                 this._render();
@@ -608,8 +612,12 @@ class WazeClusterApp extends OnlineApp {
         const editable = !!(capable && scene.options && scene.editable);
         SCENE_KEYS.forEach((key, index) => {
             const name = 'wocScene' + index;
-            this._write(name, sceneLabels[index]);
-            this._setEnabled(name, editable);
+            const layout = key === 'fullCluster';
+            const ready = fullLayoutReady(scene);
+            const title = capable && !scene.fullClusterAvailable ? t('Update the map service to apply changes')
+                : capable && !ready ? t('Full layout needs all four requests') : t('Full cluster layout (test)');
+            this._write(name, layout ? title : sceneLabels[index]);
+            this._setEnabled(name, editable && (!layout || ready));
             this._setSelected(name, !!(scene && scene.options && scene.options[key]));
         });
         const sceneStatus = !c.connectedPatch() ? t('Waiting for map service')

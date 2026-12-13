@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Čakanje na ponovni zagon CarPlay",
     "Standard map": "Običajni zemljevid",
     "Request loaded. Phone response unknown.": "Zahteva naložena. Odgovor iPhona ni znan.",
-    "Apply at next CarPlay start": "Uporabi ob naslednjem zagonu CarPlay"
+    "Apply at next CarPlay start": "Uporabi ob naslednjem zagonu CarPlay",
+    "Full cluster layout (test)": "Celoten prikaz merilnikov (preizkus)",
+    "Full layout needs all four requests": "Za celoten prikaz izberite vse štiri zahteve"
   }
 }

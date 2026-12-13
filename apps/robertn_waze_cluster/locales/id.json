@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Menunggu CarPlay dimulai ulang",
     "Standard map": "Peta standar",
     "Request loaded. Phone response unknown.": "Permintaan dimuat. Respons iPhone belum diketahui.",
-    "Apply at next CarPlay start": "Terapkan saat CarPlay dimulai lagi"
+    "Apply at next CarPlay start": "Terapkan saat CarPlay dimulai lagi",
+    "Full cluster layout (test)": "Tampilan panel penuh (uji coba)",
+    "Full layout needs all four requests": "Pilih keempat permintaan untuk tampilan penuh"
   }
 }

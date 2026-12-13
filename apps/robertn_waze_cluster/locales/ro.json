@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Se așteaptă repornirea CarPlay",
     "Standard map": "Hartă standard",
     "Request loaded. Phone response unknown.": "Cerere încărcată. Răspunsul iPhone este necunoscut.",
-    "Apply at next CarPlay start": "Aplică la următoarea pornire CarPlay"
+    "Apply at next CarPlay start": "Aplică la următoarea pornire CarPlay",
+    "Full cluster layout (test)": "Afișaj complet de bord (test)",
+    "Full layout needs all four requests": "Selectați toate cele patru solicitări pentru afișajul complet"
   }
 }

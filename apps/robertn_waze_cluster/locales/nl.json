@@ -123,6 +123,8 @@
     "Waiting for CarPlay to restart": "Wachten tot CarPlay opnieuw start",
     "Standard map": "Standaardkaart",
     "Request loaded. Phone response unknown.": "Verzoek geladen. Antwoord van iPhone onbekend.",
-    "Apply at next CarPlay start": "Toepassen bij de volgende start van CarPlay"
+    "Apply at next CarPlay start": "Toepassen bij de volgende start van CarPlay",
+    "Full cluster layout (test)": "Volledige instrumentweergave (test)",
+    "Full layout needs all four requests": "Selecteer alle vier verzoeken voor de volledige weergave"
   }
 }

@@ -105,13 +105,18 @@ The CarPlay section also lets you request the posted speed limit, compass,
 arrival time and top-aligned manoeuvres for the cluster map. This requires
 waze-on-cluster 0.16.3 or later and a supported receiver.
 
-1. Select the options. This saves the choice for all drivers.
+1. Select the options. This saves the choice for all drivers. With all four
+   selected, Maps on cluster 0.7.4 and waze-on-cluster 0.16.4 also offer
+   **Full cluster layout (test)**. This asks for the whole panel instead of
+   just the map, keeping the same four requests. The switch starts off.
 2. Press **Apply at next CarPlay start**. The current projection continues.
 3. Wait for the head unit's CarPlay service to start again. The tile reports
    when it has loaded the request. Merely reconnecting the phone may leave
    the same service running. The navigation app decides which options appear.
-4. To restore the standard request, clear all four options, apply again and
-   wait for the next start. The other map settings are preserved.
+4. To compare with the map alone, turn off **Full cluster layout (test)**,
+   apply and wait for the next start. Clearing any request also switches off
+   full layout. Clear all four and apply for the standard map. The other map
+   settings are preserved.
 
 - **Status:** whether the map is on for that phone type.
 - **Patch** and **Remove patch:** see

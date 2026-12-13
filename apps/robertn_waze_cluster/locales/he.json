@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "בהמתנה להפעלה מחדש של CarPlay",
     "Standard map": "מפה רגילה",
     "Request loaded. Phone response unknown.": "הבקשה נטענה. תגובת ה-iPhone אינה ידועה.",
-    "Apply at next CarPlay start": "החלה בהפעלה הבאה של CarPlay"
+    "Apply at next CarPlay start": "החלה בהפעלה הבאה של CarPlay",
+    "Full cluster layout (test)": "תצוגת לוח מחוונים מלאה (ניסוי)",
+    "Full layout needs all four requests": "לתצוגה מלאה יש לבחור את כל ארבע הבקשות"
   }
 }

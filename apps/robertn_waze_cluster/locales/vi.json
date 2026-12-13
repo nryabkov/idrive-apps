@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Đang chờ CarPlay khởi động lại",
     "Standard map": "Bản đồ tiêu chuẩn",
     "Request loaded. Phone response unknown.": "Đã tải yêu cầu. Chưa rõ phản hồi từ iPhone.",
-    "Apply at next CarPlay start": "Áp dụng khi CarPlay khởi động lần tới"
+    "Apply at next CarPlay start": "Áp dụng khi CarPlay khởi động lần tới",
+    "Full cluster layout (test)": "Bố cục toàn cụm đồng hồ (thử nghiệm)",
+    "Full layout needs all four requests": "Chọn cả bốn yêu cầu để dùng bố cục đầy đủ"
   }
 }

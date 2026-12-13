@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Αναμονή επανεκκίνησης του CarPlay",
     "Standard map": "Τυπικός χάρτης",
     "Request loaded. Phone response unknown.": "Το αίτημα φορτώθηκε. Άγνωστη απάντηση iPhone.",
-    "Apply at next CarPlay start": "Εφαρμογή στην επόμενη εκκίνηση του CarPlay"
+    "Apply at next CarPlay start": "Εφαρμογή στην επόμενη εκκίνηση του CarPlay",
+    "Full cluster layout (test)": "Πλήρης προβολή οργάνων (δοκιμή)",
+    "Full layout needs all four requests": "Επιλέξτε και τα τέσσερα αιτήματα για πλήρη προβολή"
   }
 }

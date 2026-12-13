@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "In attesa del riavvio di CarPlay",
     "Standard map": "Mappa standard",
     "Request loaded. Phone response unknown.": "Richiesta caricata. Risposta di iPhone sconosciuta.",
-    "Apply at next CarPlay start": "Applica al prossimo avvio di CarPlay"
+    "Apply at next CarPlay start": "Applica al prossimo avvio di CarPlay",
+    "Full cluster layout (test)": "Quadro strumenti completo (prova)",
+    "Full layout needs all four requests": "Seleziona le quattro richieste per la vista completa"
   }
 }

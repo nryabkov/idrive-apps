@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "CarPlay’in yeniden başlaması bekleniyor",
     "Standard map": "Standart harita",
     "Request loaded. Phone response unknown.": "İstek yüklendi. iPhone yanıtı bilinmiyor.",
-    "Apply at next CarPlay start": "CarPlay’in bir sonraki açılışında uygula"
+    "Apply at next CarPlay start": "CarPlay’in bir sonraki açılışında uygula",
+    "Full cluster layout (test)": "Tam gösterge düzeni (test)",
+    "Full layout needs all four requests": "Tam düzen için dört isteğin tümünü seçin"
   }
 }

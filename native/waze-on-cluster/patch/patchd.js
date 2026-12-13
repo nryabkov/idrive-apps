@@ -2653,12 +2653,18 @@ function handle(line, sock) {
     }
     if (msg.cmd === 'scene-option') {
         if (busy || quitting || rebooting) { refuse('the map service is busy'); return; }
-        if (typeof msg.key !== 'string' || !Object.prototype.hasOwnProperty.call(sceneValues, msg.key) ||
+        if (typeof msg.key !== 'string' ||
+            (msg.key !== 'fullCluster' && !Object.prototype.hasOwnProperty.call(sceneValues, msg.key)) ||
             typeof msg.enabled !== 'boolean') { refuse('invalid scene option'); return; }
         var scene = readScene();
         if (scene.options) {
             if (msg.enabled) scene.options[msg.key] = true;
-            else delete scene.options[msg.key];
+            else {
+                delete scene.options[msg.key];
+                delete scene.options.fullCluster;
+            }
+            try { sceneRequests.fromOptions(scene.options); }
+            catch (e) { refuse('invalid scene combination'); return; }
             try {
                 saveFile(sceneFile, JSON.stringify(scene.options) + '\n');
                 fsyncDir(STATE_DIR);
@@ -2742,7 +2748,7 @@ function handle(line, sock) {
     var hu = (msg.cmd === 'apply' || msg.cmd === 'aa-apply' || msg.cmd === 'scene-apply') && headUnit.refused();
     if (hu) { log(msg.cmd + ' refused: ' + hu); refuse(hu); return; }
     if (msg.cmd === 'scene-apply') {
-        if (!Number.isInteger(msg.mask) || msg.mask < 0 || msg.mask > 15) { refuse('invalid scene selection'); return; }
+        if (!sceneRequests.validMask(msg.mask)) { refuse('invalid scene selection'); return; }
         operate('carplay', 'applying cluster scene', function (done) { applyScene(msg.mask, done); });
         return;
     }

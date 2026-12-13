@@ -289,7 +289,8 @@ async function main() {
         'wocHeadHud HUD', 'wocHud HUD map: \u2014', "wocHudKeep Keep HUD map over BMW's pop-ups", 'wocHudSize Size: \u2014', 'wocHudPos Position: \u2014', 'wocHudLeft Move left',
         'wocHudRight Move right', 'wocHudUp Move up', 'wocHudDown Move down', 'wocHudCentre Centre',
         'wocHeadCarPlay CarPlay', 'wocStatus Status: Connecting…', 'wocEnable Patch', 'wocDisable Remove patch', 'wocWifi ', 'wocWifiHint ',
-        'wocScene0 Request speed limit', 'wocScene1 Request compass', 'wocScene2 Request ETA', 'wocScene3 Request top-aligned manoeuvres', 'wocSceneStatus CarPlay: Waiting',
+        'wocScene0 Request speed limit', 'wocScene1 Request compass', 'wocScene2 Request ETA', 'wocScene3 Request top-aligned manoeuvres',
+        'wocScene4 Full cluster layout (test)', 'wocSceneStatus CarPlay: Waiting',
         'wocSceneApply Apply at next CarPlay start',
         'wocHeadAa Android Auto', 'wocAaStatus Status: Connecting…', 'wocAaEnable Patch', 'wocAaDisable Remove patch',
         'wocAaZoom Zoom: —', 'wocAaZoomOut Zoom out', 'wocAaZoomIn Zoom in', "wocAaCard Hide phone's turn card",
@@ -361,7 +362,7 @@ async function main() {
         const bound = logs.filter((l) => l.startsWith('info: BIND OK: ')).map((l) => l.split(' ')[3]).sort();
         assert.deepStrictEqual(bound, ['wocAaCard', 'wocAaDisable', 'wocAaEnable', 'wocAaZoomIn', 'wocAaZoomOut', 'wocCapture', 'wocClusterFit', 'wocDisable', 'wocEnable',
             'wocGuide', 'wocHudCentre', 'wocHudDown', 'wocHudKeep', 'wocHudLeft', 'wocHudRight', 'wocHudUp', 'wocLogs', 'wocLogsSave', 'wocProfile',
-            'wocRestart', 'wocScene0', 'wocScene1', 'wocScene2', 'wocScene3', 'wocSceneApply', 'wocTurnCard', 'wocTurnCardShow'],
+            'wocRestart', 'wocScene0', 'wocScene1', 'wocScene2', 'wocScene3', 'wocScene4', 'wocSceneApply', 'wocTurnCard', 'wocTurnCardShow'],
             'bound buttons and checkbox');
         assert.strictEqual(byName.wocScene0.enabled, false, 'older daemon has no scene URL capability');
         const options = {};
@@ -401,6 +402,10 @@ async function main() {
         assert(!byName.wocSceneApply.enabled);
         publishScene('loaded', 15);
         await until('loaded, unconfirmed', () => byName.wocSceneStatus.text === 'Request loaded. Phone response unknown.');
+        assert(!byName.wocScene4.enabled, 'old map service does not support full layout');
+        const sent = patch.received.length;
+        byName.wocScene4.emit('action');
+        assert.strictEqual(patch.received.length, sent);
         publishScene('unavailable');
         await until('unsupported service', () => !byName.wocScene0.enabled && !byName.wocSceneApply.enabled);
         assert.strictEqual(byName.wocSceneStatus.text, 'Unavailable');
@@ -1016,11 +1021,13 @@ async function scenePage(sock, nextStart) {
         const label = byName.wocSceneStatus;
         const apply = byName.wocSceneApply;
         const fields = [0, 1, 2, 3].map((i) => byName['wocScene' + i]);
-        const rows = fields.concat([label, apply]);
+        const layout = byName.wocScene4;
+        const rows = fields.concat([layout, label, apply]);
         const capture = (stage) => console.log('RHMI ' + JSON.stringify({ stage, title, rows: rows.map((r) =>
             ({ id: r.id, text: r.text, selected: r.selected, enabled: r.enabled })) }));
         await until('English map settings', () => label.text === 'Standard map' && apply.text === 'Apply at next CarPlay start');
         assert.deepStrictEqual(fields.map((r) => r.text), ['Request speed limit', 'Request compass', 'Request ETA', 'Request top-aligned manoeuvres']);
+        assert(!layout.enabled && !layout.selected && layout.text === 'Full layout needs all four requests');
         capture('standard');
         for (const enable of [true, false]) {
             for (const field of fields) {
@@ -1038,6 +1045,25 @@ async function scenePage(sock, nextStart) {
             await until('after start', () => label.text === (enable ? 'Request loaded. Phone response unknown.' : 'Standard map'));
             assert(!apply.enabled);
             capture(enable ? 'loaded' : 'restored');
+            if (enable) {
+                for (const full of [true, false]) {
+                    assert(layout.enabled && layout.selected !== full && layout.text === 'Full cluster layout (test)');
+                    layout.emit('action');
+                    await until('layout saved', () => layout.selected === full && label.text === 'Saved. Press Apply below.' && apply.enabled);
+                    assert(fields.every((r) => r.selected));
+                    capture(full ? 'full-saved' : 'map-saved');
+                    apply.emit('action');
+                    await until('layout pending', () => label.text === 'Waiting for CarPlay to restart' && !apply.enabled);
+                    capture(full ? 'full-pending' : 'map-pending');
+                    assert.strictEqual(nextStart(), 'patched');
+                    const control = OnlineApp.instance._control;
+                    control.patch.send({ cmd: 'status' });
+                    await until('layout loaded', () => label.text === 'Request loaded. Phone response unknown.' &&
+                        control.patchStatus.scene.plannedMask === (full ? 31 : 15));
+                    assert(!apply.enabled && fields.every((r) => r.selected) && layout.selected === full);
+                    capture(full ? 'full-loaded' : 'map-loaded');
+                }
+            }
         }
         assert(!logs.some((l) => /^error/.test(l)), 'unexpected app error');
     } finally {

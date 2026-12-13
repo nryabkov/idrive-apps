@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Ожидание перезапуска CarPlay",
     "Standard map": "Обычная карта без доп. запросов",
     "Request loaded. Phone response unknown.": "Запрос загружен. Ответ iPhone неизвестен.",
-    "Apply at next CarPlay start": "Применить при следующем запуске CarPlay"
+    "Apply at next CarPlay start": "Применить при следующем запуске CarPlay",
+    "Full cluster layout (test)": "Панель целиком (тест)",
+    "Full layout needs all four requests": "Для всей панели выберите все четыре запроса"
   }
 }

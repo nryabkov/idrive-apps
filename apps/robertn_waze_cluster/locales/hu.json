@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Várakozás a CarPlay újraindítására",
     "Standard map": "Normál térkép",
     "Request loaded. Phone response unknown.": "Kérés betöltve. Az iPhone válasza ismeretlen.",
-    "Apply at next CarPlay start": "Alkalmazás a CarPlay következő indításakor"
+    "Apply at next CarPlay start": "Alkalmazás a CarPlay következő indításakor",
+    "Full cluster layout (test)": "Teljes műszernézet (teszt)",
+    "Full layout needs all four requests": "A teljes nézethez jelölje ki mind a négy kérést"
   }
 }

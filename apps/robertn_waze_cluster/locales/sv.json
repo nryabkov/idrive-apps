@@ -121,6 +121,8 @@
     "Waiting for CarPlay to restart": "Väntar på att CarPlay startar om",
     "Standard map": "Standardkarta",
     "Request loaded. Phone response unknown.": "Begäran inläst. Okänt svar från iPhone.",
-    "Apply at next CarPlay start": "Tillämpa nästa gång CarPlay startar"
+    "Apply at next CarPlay start": "Tillämpa nästa gång CarPlay startar",
+    "Full cluster layout (test)": "Fullständig instrumentvy (test)",
+    "Full layout needs all four requests": "Välj alla fyra förfrågningar för fullständig vy"
   }
 }
