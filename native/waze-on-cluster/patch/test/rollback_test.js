@@ -137,8 +137,10 @@ var READS_V2 = '0.14.19';
  * safe area and the ShowUI URL asking for the map alone (PLAN_MAP_ALONE). */
 var PLANS_MAP_ALONE = '0.15.0';
 /* The first release whose plan also gives the cluster display a max FPS of
- * 30 (Edit 7, PLAN_PATCH). */
-var PLANS_MAX_FPS = '0.16.2';
+ * 30 (Edit 7, PLAN_PATCH). The owner catalog released 0.16.2 through
+ * 0.16.4 before merging upstream's FPS change. Its first tag with that
+ * edit is 0.16.5. Compare complete plans for both generations below. */
+var PLANS_MAX_FPS = '0.16.5';
 /* The first release that reads a v 3 record (inmem.js readRecord), whose
  * preload library applies the plan's redirect (preload/wocpatch.c). */
 var READS_V3 = '0.14.20';
